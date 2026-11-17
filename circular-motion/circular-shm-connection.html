@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>等速円運動と単振動</title>
+  <link rel="icon" href="data:,">
   <style>
     :root {
       --bg: #efe8dc;
@@ -96,7 +97,6 @@
       border: 1px solid rgba(255, 255, 255, 0.64);
       border-radius: 28px;
       box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
     }
 
     .hero {
@@ -162,7 +162,7 @@
     }
 
     .playback-card {
-      grid-template-columns: 180px 180px minmax(420px, 600px);
+      grid-template-columns: 252px 140px minmax(240px, 540px);
       align-items: center;
       justify-content: start;
     }
@@ -171,9 +171,33 @@
       width: 100%;
     }
 
+    .playback-buttons {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) 48px;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .step-button {
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .step-triangle {
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-left: 11px solid currentColor;
+    }
+
+    .step-triangle.previous { transform: rotate(180deg); }
+    #playPauseButton { white-space: nowrap; }
+
     .speed-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 180px;
+      grid-template-columns: minmax(0, 1fr) 140px;
       align-items: center;
       gap: 18px;
       min-width: 0;
@@ -262,11 +286,46 @@
     }
 
     .canvas-wrap {
+      position: relative;
       overflow: hidden;
       border-radius: 20px;
       border: 1px solid rgba(22, 50, 60, 0.08);
       background: rgba(252, 251, 247, 0.98);
     }
+
+    .body-handle {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 48px;
+      height: 48px;
+      min-height: 48px;
+      padding: 0;
+      border-radius: 50%;
+      background: transparent;
+      touch-action: none;
+      cursor: grab;
+      transform: translate(-50%, -50%);
+      transition: none;
+    }
+
+    .body-handle:hover { transform: translate(-50%, -50%); }
+    .body-handle:active { cursor: grabbing; }
+    .body-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -5px; }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) 130px;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .timeline-row input { accent-color: var(--shm); }
+    .timeline-row output { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
     canvas {
       display: block;
@@ -338,12 +397,12 @@
 
     @media (max-width: 900px) {
       .playback-card {
-        grid-template-columns: 132px 132px minmax(0, 1fr);
+        grid-template-columns: 228px 116px minmax(0, 1fr);
         gap: 10px;
       }
 
       .speed-row {
-        grid-template-columns: minmax(0, 1fr) 132px;
+        grid-template-columns: minmax(0, 1fr) 116px;
         gap: 12px;
       }
 
@@ -368,8 +427,13 @@
       }
 
       .playback-card {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) 116px;
       }
+
+      .playback-buttons { grid-template-columns: 48px minmax(0, 1fr) 48px; }
+      #playPauseButton { padding: 12px 4px; font-size: 14px; }
+      .timeline-row { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+      .timeline-row output { grid-column: 2; margin-top: -12px; }
 
       .playback-card .control {
         grid-column: 1 / -1;
@@ -401,11 +465,21 @@
         </div>
         <div class="canvas-wrap">
           <canvas id="mainCanvas" width="1180" height="520" aria-label="円運動、単振動、x-tグラフの対応"></canvas>
+          <button id="bodyDragHandle" class="body-handle" type="button" aria-label="円運動する物体の位置" title="円周に沿ってドラッグ"></button>
+        </div>
+        <div class="timeline-row">
+          <label for="timeSlider">時刻 t</label>
+          <input id="timeSlider" type="range" min="0" max="4" step="any" value="0" aria-label="タイムライン">
+          <output id="timelineText" for="timeSlider">0.00 / 4.00 s</output>
         </div>
       </section>
 
       <div class="playback-card">
-        <button id="playPauseButton" class="primary" type="button">一時停止</button>
+        <div class="playback-buttons">
+          <button id="stepBackButton" class="secondary step-button" type="button" aria-label="15度戻す" title="15°戻す"><span class="step-triangle previous" aria-hidden="true"></span></button>
+          <button id="playPauseButton" class="primary" type="button">一時停止</button>
+          <button id="stepForwardButton" class="secondary step-button" type="button" aria-label="15度進める" title="15°進める"><span class="step-triangle" aria-hidden="true"></span></button>
+        </div>
         <button id="resetButton" class="secondary" type="button">t = 0へ戻す</button>
         <div class="control">
           <div class="speed-row">
@@ -432,7 +506,7 @@
         </div>
         <div class="control">
           <label for="omegaSlider">角速度 ω <span id="omegaText">3.14 rad/s</span></label>
-          <input id="omegaSlider" type="range" min="1.5708" max="6.2832" step="0.01" value="3.1408">
+          <input id="omegaSlider" type="range" min="1.5707963267948966" max="6.283185307179586" step="any" value="3.141592653589793">
         </div>
         <div class="control">
           <label for="amplitudeSlider">振幅 A <span id="amplitudeText">1.00</span></label>
@@ -476,9 +550,18 @@
   <script>
     const mainCanvas = document.getElementById("mainCanvas");
     const mainCtx = mainCanvas.getContext("2d");
+    const staticCanvas = document.createElement("canvas");
+    staticCanvas.width = mainCanvas.width;
+    staticCanvas.height = mainCanvas.height;
+    const staticCtx = staticCanvas.getContext("2d");
 
     const controls = {
       playPause: document.getElementById("playPauseButton"),
+      stepBack: document.getElementById("stepBackButton"),
+      stepForward: document.getElementById("stepForwardButton"),
+      timeline: document.getElementById("timeSlider"),
+      timelineText: document.getElementById("timelineText"),
+      bodyHandle: document.getElementById("bodyDragHandle"),
       reset: document.getElementById("resetButton"),
       speed: document.getElementById("speedSlider"),
       speedReset: document.getElementById("speedResetButton"),
@@ -515,6 +598,18 @@
     const BASE_PERIOD = TWO_PI / BASE_OMEGA;
     const GRAPH_TIME_MAX = BASE_PERIOD * 2;
     const AMPLITUDE_MAX = 2;
+    const THETA_STEP = TWO_PI / 24;
+    const STEP_EPSILON = 1e-7;
+    const READOUT_INTERVAL_MS = 100;
+    const scene = {
+      center: { x: 185, y: Math.round(mainCanvas.height * 0.52) },
+      projectionX: 390,
+      plot: { left: 475, right: 1115 },
+      maxRadius: 160,
+      yScale: 160 / AMPLITUDE_MAX,
+      scaleX: 1,
+      scaleY: 1
+    };
     const INITIAL_CONDITIONS = {
       speed: Number(controls.speed.defaultValue),
       phase: Number(controls.phase.defaultValue),
@@ -549,17 +644,17 @@
       time: 0,
       lastTimestamp: null,
       raf: null,
+      lastReadoutTimestamp: null,
+      sceneDirty: true,
+      drag: null,
       speed: INITIAL_CONDITIONS.speed,
       phase: INITIAL_CONDITIONS.phase,
       omega: INITIAL_CONDITIONS.omega,
       amplitude: INITIAL_CONDITIONS.amplitude
     };
 
-    const curveCache = {
-      signature: "",
-      activePath: null,
-      fadePath: null
-    };
+    let cachedOmega = null;
+    let cachedCycle = null;
 
     function setText(element, value) {
       if (element.textContent !== value) {
@@ -580,7 +675,7 @@
 
     function normalizeTime() {
       const { activeDuration } = cycleInfo();
-      if (state.time >= activeDuration) {
+      if (state.time > activeDuration) {
         state.time = state.time % activeDuration;
       }
       if (state.time < 0) {
@@ -593,13 +688,43 @@
     }
 
     function cycleInfo() {
+      if (cachedOmega === state.omega) return cachedCycle;
       const currentPeriod = period();
       const cycles = Math.max(1, Math.floor(GRAPH_TIME_MAX / currentPeriod + 1e-9));
-      return {
+      cachedOmega = state.omega;
+      cachedCycle = {
         period: currentPeriod,
         cycles,
         activeDuration: cycles * currentPeriod
       };
+      return cachedCycle;
+    }
+
+    function mapTime(time) {
+      return scene.plot.left + time / GRAPH_TIME_MAX * (scene.plot.right - scene.plot.left);
+    }
+
+    function mapDisplacement(value) {
+      return scene.center.y - value * scene.yScale;
+    }
+
+    function wrapTime(time) {
+      const { activeDuration } = cycleInfo();
+      return ((time % activeDuration) + activeDuration) % activeDuration;
+    }
+
+    function seekTime(time) {
+      state.time = clamp(time, 0, cycleInfo().activeDuration);
+      setPlaying(false);
+    }
+
+    function stepFrame(direction) {
+      const ratio = thetaAt(state.time) / THETA_STEP;
+      const nearest = Math.round(ratio);
+      const target = Math.abs(ratio - nearest) < STEP_EPSILON
+        ? nearest + direction
+        : direction > 0 ? Math.ceil(ratio) : Math.floor(ratio);
+      seekTime(wrapTime((target * THETA_STEP - state.phase) / state.omega));
     }
 
     function displacementAt(time) {
@@ -726,36 +851,22 @@
       ctx.restore();
     }
 
-    function drawScene() {
-      const ctx = mainCtx;
+    function drawStaticScene() {
+      const ctx = staticCtx;
       const width = mainCanvas.width;
       const height = mainCanvas.height;
-      clearCanvas(ctx, mainCanvas);
+      clearCanvas(ctx, staticCanvas);
 
-      const center = { x: 185, y: Math.round(height * 0.52) };
-      const projectionX = 390;
-      const plot = {
-        left: 475,
-        right: 475 + 640
-      };
-      const maxRadius = 160;
-      const yScale = maxRadius / AMPLITUDE_MAX;
+      const { center, projectionX, plot, maxRadius, yScale } = scene;
       const radius = state.amplitude * yScale;
       const topY = center.y - maxRadius;
       const bottomY = center.y + maxRadius;
       const { activeDuration } = cycleInfo();
-      const plotWidth = plot.right - plot.left;
-      const mapX = (time) => plot.left + time / GRAPH_TIME_MAX * plotWidth;
-      const mapY = (x) => center.y - x * yScale;
+      const mapX = mapTime;
+      const mapY = mapDisplacement;
       drawFineGrid(ctx, width, height, plot.left, center.y, maxRadius / 2);
 
-      const theta = thetaAt(state.time);
       const initialTheta = state.phase;
-      const point = {
-        x: center.x + radius * Math.cos(theta),
-        y: center.y - radius * Math.sin(theta)
-      };
-      const projected = { x: projectionX, y: point.y };
       const initialPoint = {
         x: center.x + radius * Math.cos(initialTheta),
         y: center.y - radius * Math.sin(initialTheta)
@@ -855,37 +966,8 @@
       ctx.stroke();
       ctx.restore();
 
-      ctx.save();
-      ctx.strokeStyle = "rgba(200, 93, 56, 0.62)";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(center.x, center.y);
-      ctx.lineTo(point.x, point.y);
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(200, 93, 56, 0.46)";
-      ctx.setLineDash([10, 8]);
-      ctx.beginPath();
-      ctx.moveTo(point.x, point.y);
-      ctx.lineTo(projected.x, projected.y);
-      ctx.stroke();
-      ctx.restore();
-
-      const curveSignature = [
-        state.amplitude,
-        state.omega,
-        state.phase,
-        activeDuration,
-        center.y,
-        plot.left,
-        plot.right
-      ].join("|");
-      if (curveCache.signature !== curveSignature) {
-        curveCache.signature = curveSignature;
-        curveCache.activePath = buildCurvePath(0, activeDuration, mapX, mapY);
-        curveCache.fadePath = buildCurvePath(activeDuration, GRAPH_TIME_MAX, mapX, mapY);
-      }
-      drawCurvePath(ctx, curveCache.activePath, colors.graph, 1, 4);
-      drawCurvePath(ctx, curveCache.fadePath, colors.graph, 0.24, 4);
+      drawCurvePath(ctx, buildCurvePath(0, activeDuration, mapX, mapY), colors.graph, 1, 4);
+      drawCurvePath(ctx, buildCurvePath(activeDuration, GRAPH_TIME_MAX, mapX, mapY), colors.graph, 0.24, 4);
 
       if (activeDuration < GRAPH_TIME_MAX - 1e-6) {
         const boundaryX = mapX(activeDuration);
@@ -900,43 +982,15 @@
         ctx.restore();
       }
 
-      const currentT = Math.min(state.time, activeDuration);
-      const graphPoint = {
-        x: mapX(currentT),
-        y: mapY(displacementAt(currentT))
-      };
       const graphInitialPoint = {
         x: mapX(0),
         y: mapY(displacementAt(0))
       };
 
-      ctx.save();
-      ctx.strokeStyle = "rgba(47, 125, 143, 0.22)";
-      ctx.lineWidth = 1.7;
-      ctx.setLineDash([5, 9]);
-      ctx.beginPath();
-      ctx.moveTo(projected.x + 12, graphPoint.y);
-      ctx.lineTo(graphPoint.x - 10, graphPoint.y);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.save();
-      ctx.strokeStyle = "rgba(200, 93, 56, 0.32)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 7]);
-      ctx.beginPath();
-      ctx.moveTo(graphPoint.x, center.y);
-      ctx.lineTo(graphPoint.x, graphPoint.y);
-      ctx.stroke();
-      ctx.restore();
-
       drawDot(ctx, center, 4.8, colors.center);
       drawDot(ctx, initialPoint, 5, colors.object, { alpha: 0.34 });
       drawDot(ctx, initialProjected, 5, colors.object, { alpha: 0.34 });
       drawDot(ctx, graphInitialPoint, 5, colors.object, { alpha: 0.34, ring: "rgba(200, 93, 56, 0.2)", ringWidth: 3 });
-      drawDot(ctx, point, 8.5, colors.object, { ring: colors.objectSoft });
-      drawDot(ctx, projected, 8.5, colors.shm, { ring: colors.shmSoft });
-      drawDot(ctx, graphPoint, 8, colors.shm, { ring: colors.shmSoft });
 
       drawText(ctx, "円運動", center.x, topY - 38, {
         color: colors.muted,
@@ -967,12 +1021,69 @@
         color: "rgba(200, 93, 56, 0.62)",
         font: "700 14px 'Yu Gothic UI', sans-serif"
       });
+      state.sceneDirty = false;
+    }
+
+    function drawScene() {
+      if (state.sceneDirty) drawStaticScene();
+      const ctx = mainCtx;
+      const { center, projectionX, yScale } = scene;
+      const radius = state.amplitude * yScale;
+      const theta = thetaAt(state.time);
+      const point = {
+        x: center.x + radius * Math.cos(theta),
+        y: center.y - radius * Math.sin(theta)
+      };
+      const projected = { x: projectionX, y: point.y };
+      const graphPoint = { x: mapTime(state.time), y: point.y };
+      clearCanvas(ctx, mainCanvas);
+      ctx.drawImage(staticCanvas, 0, 0);
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(200, 93, 56, 0.62)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(center.x, center.y);
+      ctx.lineTo(point.x, point.y);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(200, 93, 56, 0.46)";
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(point.x, point.y);
+      ctx.lineTo(projected.x, projected.y);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(47, 125, 143, 0.22)";
+      ctx.lineWidth = 1.7;
+      ctx.setLineDash([5, 9]);
+      ctx.beginPath();
+      ctx.moveTo(projected.x + 12, point.y);
+      ctx.lineTo(graphPoint.x - 10, point.y);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(200, 93, 56, 0.32)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 7]);
+      ctx.beginPath();
+      ctx.moveTo(graphPoint.x, center.y);
+      ctx.lineTo(graphPoint.x, graphPoint.y);
+      ctx.stroke();
+      ctx.restore();
+
+      drawDot(ctx, point, 8.5, colors.object, { ring: colors.objectSoft });
+      drawDot(ctx, projected, 8.5, colors.shm, { ring: colors.shmSoft });
+      drawDot(ctx, graphPoint, 8, colors.shm, { ring: colors.shmSoft });
+      controls.bodyHandle.style.transform = `translate(${point.x * scene.scaleX}px, ${point.y * scene.scaleY}px) translate(-50%, -50%)`;
     }
 
     function updateDynamicReadouts() {
       const currentX = displacementAt(state.time);
       setText(controls.timeText, `t = ${formatNumber(state.time)} s`);
       setText(controls.xValue, formatNumber(currentX));
+      controls.timeline.value = String(state.time);
+      controls.timeline.setAttribute("aria-valuetext", `${formatNumber(state.time)}秒`);
+      setText(controls.timelineText, `${formatNumber(state.time)} / ${formatNumber(cycleInfo().activeDuration)} s`);
     }
 
     function updateStaticReadouts() {
@@ -984,6 +1095,8 @@
       setMathHTML(controls.xSubstitution, `<mrow><mn>${formatNumber(state.amplitude)}</mn><mi>sin</mi><mo>(</mo><mn>${formatNumber(state.omega)}</mn><mi>t</mi><mo>+</mo>${phaseParts(state.phase).markup}<mo>)</mo></mrow>`);
       setText(controls.periodValue, `${formatNumber(currentPeriod)} s`);
       setText(controls.playPause, state.playing ? "一時停止" : "再生");
+      controls.playPause.setAttribute("aria-pressed", String(state.playing));
+      controls.timeline.max = String(cycleInfo().activeDuration);
       controls.playPause.classList.add("primary");
       controls.playPause.classList.remove("secondary");
     }
@@ -993,11 +1106,16 @@
       if (options.updateStatic !== false) {
         updateStaticReadouts();
       }
-      updateDynamicReadouts();
       drawScene();
+      if (options.timestamp === undefined || state.lastReadoutTimestamp === null
+        || options.timestamp - state.lastReadoutTimestamp >= READOUT_INTERVAL_MS) {
+        updateDynamicReadouts();
+        state.lastReadoutTimestamp = options.timestamp ?? null;
+      }
     }
 
     function tick(timestamp) {
+      state.raf = null;
       if (state.lastTimestamp === null) {
         state.lastTimestamp = timestamp;
       }
@@ -1005,10 +1123,10 @@
       state.lastTimestamp = timestamp;
       if (state.playing) {
         state.time += elapsed * state.speed;
-        normalizeTime();
+        if (state.time >= cycleInfo().activeDuration) state.time = wrapTime(state.time);
       }
-      render({ updateStatic: false });
-      if (state.playing) {
+      render({ updateStatic: false, timestamp });
+      if (state.playing && !document.hidden) {
         state.raf = requestAnimationFrame(tick);
       } else {
         state.raf = null;
@@ -1016,7 +1134,7 @@
     }
 
     function ensureAnimation() {
-      if (state.raf === null && state.playing) {
+      if (state.raf === null && state.playing && !document.hidden) {
         state.lastTimestamp = null;
         state.raf = requestAnimationFrame(tick);
       }
@@ -1028,12 +1146,15 @@
         state.raf = null;
       }
       state.lastTimestamp = null;
+      state.lastReadoutTimestamp = null;
     }
 
     function setPlaying(playing) {
       state.playing = playing;
       updateStaticReadouts();
       if (state.playing) {
+        if (state.time >= cycleInfo().activeDuration) state.time = 0;
+        render({ updateStatic: false });
         ensureAnimation();
       } else {
         stopAnimation();
@@ -1042,6 +1163,7 @@
     }
 
     function resetAllConditions() {
+      finishDrag();
       state.time = 0;
       state.speed = INITIAL_CONDITIONS.speed;
       state.phase = INITIAL_CONDITIONS.phase;
@@ -1051,11 +1173,66 @@
       controls.phase.value = String(state.phase);
       controls.omega.value = String(state.omega);
       controls.amplitude.value = String(state.amplitude);
+      state.sceneDirty = true;
       setPlaying(false);
     }
 
     controls.playPause.addEventListener("click", () => {
       setPlaying(!state.playing);
+    });
+
+    controls.stepBack.addEventListener("click", () => stepFrame(-1));
+    controls.stepForward.addEventListener("click", () => stepFrame(1));
+    controls.timeline.addEventListener("pointerdown", () => setPlaying(false));
+    controls.timeline.addEventListener("input", () => seekTime(Number(controls.timeline.value)));
+
+    function pointerAngle(event, rect) {
+      const x = (event.clientX - rect.left) * mainCanvas.width / rect.width - scene.center.x;
+      const y = scene.center.y - (event.clientY - rect.top) * mainCanvas.height / rect.height;
+      return Math.hypot(x, y) < 4 ? null : Math.atan2(y, x);
+    }
+
+    function finishDrag(event) {
+      if (!state.drag || (event && event.pointerId !== state.drag.pointerId)) return;
+      const { pointerId } = state.drag;
+      state.drag = null;
+      if (controls.bodyHandle.hasPointerCapture(pointerId)) controls.bodyHandle.releasePointerCapture(pointerId);
+    }
+
+    controls.bodyHandle.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0 || state.drag) return;
+      event.preventDefault();
+      const rect = mainCanvas.getBoundingClientRect();
+      const angle = pointerAngle(event, rect);
+      if (angle === null) return;
+      setPlaying(false);
+      state.drag = { pointerId: event.pointerId, rect, angle };
+      controls.bodyHandle.setPointerCapture(event.pointerId);
+    });
+
+    controls.bodyHandle.addEventListener("pointermove", (event) => {
+      const drag = state.drag;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      const angle = pointerAngle(event, drag.rect);
+      if (angle === null) return;
+      // Unwrap each movement, preserving the current revolution and the initial phase.
+      const delta = Math.atan2(Math.sin(angle - drag.angle), Math.cos(angle - drag.angle));
+      drag.angle = angle;
+      const time = state.time + delta / state.omega;
+      state.time = time < 0 || time > cycleInfo().activeDuration ? wrapTime(time) : time;
+      render({ updateStatic: false });
+    });
+
+    for (const eventName of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      controls.bodyHandle.addEventListener(eventName, finishDrag);
+    }
+
+    controls.bodyHandle.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      if (event.key === "Home") seekTime(0);
+      else if (event.key === "End") seekTime(cycleInfo().activeDuration);
+      else stepFrame(["ArrowLeft", "ArrowDown"].includes(event.key) ? -1 : 1);
     });
 
     controls.reset.addEventListener("click", () => {
@@ -1073,24 +1250,47 @@
     });
 
     controls.phase.addEventListener("input", () => {
+      finishDrag();
       state.phase = snapPhase(Number(controls.phase.value));
       controls.phase.value = String(state.phase);
       state.time = 0;
+      state.sceneDirty = true;
       setPlaying(false);
     });
 
     controls.omega.addEventListener("input", () => {
+      finishDrag();
       state.omega = Number(controls.omega.value);
+      state.sceneDirty = true;
       normalizeTime();
       render();
     });
 
     controls.amplitude.addEventListener("input", () => {
+      finishDrag();
       state.amplitude = Number(controls.amplitude.value);
+      state.sceneDirty = true;
       render();
     });
 
-    window.addEventListener("resize", render);
+    const canvasResize = new ResizeObserver(([entry]) => {
+      finishDrag();
+      scene.scaleX = entry.contentRect.width / mainCanvas.width;
+      scene.scaleY = entry.contentRect.height / mainCanvas.height;
+      drawScene();
+    });
+    canvasResize.observe(mainCanvas);
+
+    document.addEventListener("visibilitychange", () => {
+      finishDrag();
+      if (document.hidden) stopAnimation();
+      else {
+        render({ updateStatic: false });
+        ensureAnimation();
+      }
+    });
+    window.addEventListener("pagehide", () => { finishDrag(); stopAnimation(); });
+    window.addEventListener("pageshow", ensureAnimation);
 
     render();
     ensureAnimation();
