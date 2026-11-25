@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>円運動と単振動の変位・速度・加速度</title>
+  <link rel="icon" href="data:,">
   <style>
     :root {
       --bg: #efe8dc;
@@ -98,7 +99,6 @@
       border: 1px solid rgba(255, 255, 255, 0.64);
       border-radius: 28px;
       box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
     }
 
     .hero {
@@ -176,11 +176,46 @@
     }
 
     .canvas-wrap {
+      position: relative;
       overflow: hidden;
       border-radius: 20px;
       border: 1px solid rgba(22, 50, 60, 0.08);
       background: rgba(252, 251, 247, 0.98);
     }
+
+    .body-handle {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 48px;
+      height: 48px;
+      min-height: 48px;
+      padding: 0;
+      border-radius: 50%;
+      background: transparent;
+      touch-action: none;
+      cursor: grab;
+      transform: translate(-50%, -50%);
+      transition: none;
+    }
+
+    .body-handle:hover { transform: translate(-50%, -50%); }
+    .body-handle:active { cursor: grabbing; }
+    .body-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -5px; }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) 130px;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .timeline-row input { accent-color: var(--x); }
+    .timeline-row output { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
     canvas {
       display: block;
@@ -200,7 +235,7 @@
     }
 
     .playback-card {
-      grid-template-columns: 56px 168px 56px 168px minmax(340px, 560px);
+      grid-template-columns: 252px 140px minmax(240px, 540px);
       align-items: center;
       justify-content: start;
     }
@@ -209,9 +244,18 @@
       width: 100%;
     }
 
+    .playback-buttons {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) 48px;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    #playPauseButton { white-space: nowrap; }
+
     .speed-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 168px;
+      grid-template-columns: minmax(0, 1fr) 140px;
       align-items: center;
       gap: 18px;
       min-width: 0;
@@ -369,12 +413,12 @@
 
     @media (max-width: 900px) {
       .playback-card {
-        grid-template-columns: 50px 132px 50px 132px minmax(0, 1fr);
+        grid-template-columns: 228px 116px minmax(0, 1fr);
         gap: 10px;
       }
 
       .speed-row {
-        grid-template-columns: minmax(0, 1fr) 132px;
+        grid-template-columns: minmax(0, 1fr) 116px;
         gap: 12px;
       }
 
@@ -401,8 +445,12 @@
       }
 
       .playback-card {
-        grid-template-columns: 50px minmax(0, 1fr) 50px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) 116px;
       }
+
+      #playPauseButton { padding: 12px 4px; font-size: 14px; }
+      .timeline-row { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+      .timeline-row output { grid-column: 2; margin-top: -12px; }
 
       .playback-card .control {
         grid-column: 1 / -1;
@@ -434,17 +482,25 @@
         </div>
         <div class="canvas-wrap">
           <canvas id="mainCanvas" width="1280" height="640" aria-label="円運動の変位、速度、加速度の縦成分と単振動のグラフ"></canvas>
+          <button id="bodyDragHandle" class="body-handle" type="button" aria-label="円運動する物体の位置" title="円周に沿ってドラッグ"></button>
+        </div>
+        <div class="timeline-row">
+          <label for="timeSlider">時刻 t</label>
+          <input id="timeSlider" type="range" min="0" max="4" step="any" value="0" aria-label="タイムライン">
+          <output id="timelineText" for="timeSlider">0.00 / 4.00 s</output>
         </div>
       </section>
 
       <div class="playback-card">
-        <button id="stepBackwardButton" class="secondary step-button" type="button" aria-label="15度戻す">
-          <span class="step-triangle step-triangle-left" aria-hidden="true"></span>
-        </button>
-        <button id="playPauseButton" class="primary" type="button">一時停止</button>
-        <button id="stepForwardButton" class="secondary step-button" type="button" aria-label="15度進める">
-          <span class="step-triangle step-triangle-right" aria-hidden="true"></span>
-        </button>
+        <div class="playback-buttons">
+          <button id="stepBackwardButton" class="secondary step-button" type="button" aria-label="15度戻す" title="15°戻す">
+            <span class="step-triangle step-triangle-left" aria-hidden="true"></span>
+          </button>
+          <button id="playPauseButton" class="primary" type="button">一時停止</button>
+          <button id="stepForwardButton" class="secondary step-button" type="button" aria-label="15度進める" title="15°進める">
+            <span class="step-triangle step-triangle-right" aria-hidden="true"></span>
+          </button>
+        </div>
         <button id="resetButton" class="secondary" type="button">t = 0へ戻る</button>
         <div class="control">
           <div class="speed-row">
@@ -474,7 +530,7 @@
         </div>
         <div class="control">
           <label for="omegaSlider">角速度 ω <span id="omegaText">π rad/s</span></label>
-          <input id="omegaSlider" type="range" min="1.5708" max="4.7124" step="0.01" value="3.1408">
+          <input id="omegaSlider" type="range" min="1.5707963267948966" max="4.71238898038469" step="any" value="3.141592653589793">
         </div>
         <div class="control">
           <label for="amplitudeSlider">振幅 A <span id="amplitudeText">2.00</span></label>
@@ -523,11 +579,18 @@
   <script>
     const mainCanvas = document.getElementById("mainCanvas");
     const mainCtx = mainCanvas.getContext("2d");
+    const staticCanvas = document.createElement("canvas");
+    staticCanvas.width = mainCanvas.width;
+    staticCanvas.height = mainCanvas.height;
+    const staticCtx = staticCanvas.getContext("2d");
 
     const controls = {
       stepBackward: document.getElementById("stepBackwardButton"),
       playPause: document.getElementById("playPauseButton"),
       stepForward: document.getElementById("stepForwardButton"),
+      timeline: document.getElementById("timeSlider"),
+      timelineText: document.getElementById("timelineText"),
+      bodyHandle: document.getElementById("bodyDragHandle"),
       reset: document.getElementById("resetButton"),
       speed: document.getElementById("speedSlider"),
       speedReset: document.getElementById("speedResetButton"),
@@ -573,6 +636,30 @@
     const BASE_PERIOD = TWO_PI / BASE_OMEGA;
     const GRAPH_TIME_MAX = BASE_PERIOD * 2;
     const AMPLITUDE_MAX = 2;
+    const READOUT_INTERVAL_MS = 100;
+    const scene = {
+      center: { x: 170, y: 346 },
+      projectionX: 390,
+      componentX: 585,
+      radiusMax: 138,
+      orbitScale: 138 / AMPLITUDE_MAX,
+      motionTop: 186,
+      motionBottom: 506,
+      vectorScaleV: 10.5,
+      vectorScaleA: 2.8,
+      scaleX: 1,
+      scaleY: 1,
+      graphs: {
+        x: { left: 748, right: 1236, centerY: 126, top: 72, bottom: 180, halfHeight: 50, scale: 50 / AMPLITUDE_MAX },
+        v: { left: 748, right: 1236, centerY: 304, top: 240, bottom: 368, halfHeight: 60, scale: 10.5 },
+        a: { left: 748, right: 1236, centerY: 482, top: 418, bottom: 546, halfHeight: 60, scale: 2.8 }
+      }
+    };
+    const componentSlots = [
+      { metric: "x", x: scene.componentX - 34, scale: scene.orbitScale, color: colors.x, soft: colors.xSoft },
+      { metric: "v", x: scene.componentX, scale: scene.vectorScaleV, color: colors.v, soft: colors.vSoft },
+      { metric: "a", x: scene.componentX + 34, scale: scene.vectorScaleA, color: colors.a, soft: colors.aSoft }
+    ];
     const INITIAL_CONDITIONS = {
       speed: Number(controls.speed.defaultValue),
       phase: Number(controls.phase.defaultValue),
@@ -593,13 +680,17 @@
       time: 0,
       lastTimestamp: null,
       raf: null,
+      lastReadoutTimestamp: null,
+      sceneDirty: true,
+      drag: null,
       speed: INITIAL_CONDITIONS.speed,
       phase: INITIAL_CONDITIONS.phase,
       omega: INITIAL_CONDITIONS.omega,
       amplitude: INITIAL_CONDITIONS.amplitude
     };
 
-    const curveCache = new Map();
+    let cachedOmega = null;
+    let cachedCycle = null;
 
     function setText(element, value) {
       if (element.textContent !== value) {
@@ -627,18 +718,21 @@
     }
 
     function cycleInfo() {
+      if (cachedOmega === state.omega) return cachedCycle;
       const currentPeriod = period();
       const cycles = Math.max(1, Math.floor(GRAPH_TIME_MAX / currentPeriod + 1e-9));
-      return {
+      cachedOmega = state.omega;
+      cachedCycle = {
         period: currentPeriod,
         cycles,
         activeDuration: cycles * currentPeriod
       };
+      return cachedCycle;
     }
 
     function normalizeTime() {
       const { activeDuration } = cycleInfo();
-      if (state.time >= activeDuration) {
+      if (state.time > activeDuration) {
         state.time %= activeDuration;
       }
       if (state.time < 0) {
@@ -650,7 +744,19 @@
       return state.omega * time + state.phase;
     }
 
+    function wrapTime(time) {
+      const { activeDuration } = cycleInfo();
+      return ((time % activeDuration) + activeDuration) % activeDuration;
+    }
+
+    function seekTime(time) {
+      finishDrag();
+      state.time = clamp(time, 0, cycleInfo().activeDuration);
+      setPlaying(false);
+    }
+
     function setTimeFromThetaStep(direction) {
+      finishDrag();
       const { activeDuration } = cycleInfo();
       const currentTheta = thetaAt(state.time);
       const ratio = currentTheta / THETA_STEP;
@@ -677,9 +783,10 @@
     function valuesAt(time) {
       const theta = thetaAt(time);
       const x = state.amplitude * Math.sin(theta);
-      const v = state.amplitude * state.omega * Math.cos(theta);
-      const a = -state.amplitude * state.omega * state.omega * Math.sin(theta);
-      return { theta, x, v, a };
+      const cosTheta = Math.cos(theta);
+      const v = state.amplitude * state.omega * cosTheta;
+      const a = -state.omega * state.omega * x;
+      return { theta, x, v, a, cosTheta };
     }
 
     function snapPhase(value) {
@@ -852,18 +959,6 @@
 
     function buildCurvePath(metric, graph) {
       const { activeDuration } = cycleInfo();
-      const signature = [
-        metric,
-        state.amplitude.toFixed(5),
-        state.omega.toFixed(5),
-        state.phase.toFixed(5),
-        activeDuration.toFixed(5),
-        graph.left,
-        graph.right,
-        graph.centerY,
-        graph.scale
-      ].join("|");
-      if (curveCache.has(signature)) return curveCache.get(signature);
       const active = new Path2D();
       const faded = new Path2D();
       const drawPart = (path, start, end) => {
@@ -881,18 +976,11 @@
       };
       drawPart(active, 0, activeDuration);
       drawPart(faded, activeDuration, GRAPH_TIME_MAX);
-      const result = { active, faded };
-      curveCache.set(signature, result);
-      if (curveCache.size > 24) {
-        curveCache.delete(curveCache.keys().next().value);
-      }
-      return result;
+      return { active, faded };
     }
 
-    function drawGraph(ctx, graph, metric, label, color, value) {
+    function drawGraphStatic(ctx, graph, metric, label, color) {
       const plotWidth = graph.right - graph.left;
-      const currentX = graph.left + state.time / GRAPH_TIME_MAX * plotWidth;
-      const currentY = graph.centerY - value * graph.scale;
       const { activeDuration } = cycleInfo();
       const activeEndX = graph.left + activeDuration / GRAPH_TIME_MAX * plotWidth;
       const paths = buildCurvePath(metric, graph);
@@ -960,18 +1048,6 @@
         ctx.fillText("t [s]", graph.right, graph.bottom + 30);
       }
 
-      ctx.strokeStyle = "rgba(22, 50, 60, 0.18)";
-      ctx.setLineDash([5, 7]);
-      ctx.beginPath();
-      ctx.moveTo(currentX, graph.centerY);
-      ctx.lineTo(currentX, currentY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      drawVerticalArrow(ctx, currentX, graph.centerY, currentY, color, { lineWidth: 4.2, headLength: 13 });
-      if (metric === "x") {
-        drawDot(ctx, { x: currentX, y: currentY }, 5.8, color, { ring: colors.xSoft });
-      }
-
       drawText(ctx, label, graph.left - 34, graph.top + 8, {
         align: "center",
         color,
@@ -980,49 +1056,20 @@
       ctx.restore();
     }
 
-    function drawScene() {
-      const ctx = mainCtx;
-      clearCanvas(ctx, mainCanvas);
+    function drawGraph(ctx, graph, metric, color, value) {
+      const currentX = graph.left + state.time / GRAPH_TIME_MAX * (graph.right - graph.left);
+      const currentY = graph.centerY - value * graph.scale;
+      drawVerticalArrow(ctx, currentX, graph.centerY, currentY, color, { lineWidth: 4.2, headLength: 13 });
+      if (metric === "x") {
+        drawDot(ctx, { x: currentX, y: currentY }, 5.8, color, { ring: colors.xSoft });
+      }
+    }
 
-      const center = { x: 170, y: 346 };
-      const projectionX = 390;
-      const componentX = 585;
-      const radiusMax = 138;
-      const orbitScale = radiusMax / AMPLITUDE_MAX;
+    function drawStaticScene() {
+      const ctx = staticCtx;
+      clearCanvas(ctx, staticCanvas);
+      const { center, projectionX, componentX, radiusMax, orbitScale, motionTop, motionBottom, graphs } = scene;
       const radius = state.amplitude * orbitScale;
-      const motionTop = center.y - radiusMax - 22;
-      const motionBottom = center.y + radiusMax + 22;
-      const vectorScaleV = 10.5;
-      const vectorScaleA = 2.8;
-      const graphLeft = 748;
-      const graphRight = 1236;
-      const xGraphHalf = 50;
-      const vectorGraphHalf = 60;
-      const graphs = {
-        x: { left: graphLeft, right: graphRight, centerY: 126, top: 72, bottom: 180, halfHeight: xGraphHalf, scale: xGraphHalf / AMPLITUDE_MAX },
-        v: { left: graphLeft, right: graphRight, centerY: 304, top: 240, bottom: 368, halfHeight: vectorGraphHalf, scale: vectorScaleV },
-        a: { left: graphLeft, right: graphRight, centerY: 482, top: 418, bottom: 546, halfHeight: vectorGraphHalf, scale: vectorScaleA }
-      };
-
-      const { theta, x, v, a } = valuesAt(state.time);
-      const point = {
-        x: center.x + radius * Math.cos(theta),
-        y: center.y - radius * Math.sin(theta)
-      };
-      const projected = { x: projectionX, y: center.y - x * orbitScale };
-      const vVector = {
-        x: -state.amplitude * state.omega * Math.sin(theta) * vectorScaleV,
-        y: -v * vectorScaleV
-      };
-      const aVector = {
-        x: -state.amplitude * state.omega * state.omega * Math.cos(theta) * vectorScaleA,
-        y: -a * vectorScaleA
-      };
-      const vEnd = { x: point.x + vVector.x, y: point.y + vVector.y };
-      const aEnd = { x: point.x + aVector.x, y: point.y + aVector.y };
-      const projectedVEnd = { x: projectionX - 18, y: projected.y - v * vectorScaleV };
-      const projectedAEnd = { x: projectionX + 18, y: projected.y - a * vectorScaleA };
-      const componentXPoint = componentX - 34;
 
       ctx.save();
       ctx.fillStyle = "rgba(22, 50, 60, 0.025)";
@@ -1042,20 +1089,17 @@
       });
       ctx.restore();
 
-      drawVectorBand(ctx, point, vEnd, projectionX - 18, colors.vectorBandV);
-      drawVectorBand(ctx, point, aEnd, projectionX + 18, colors.vectorBandA);
-
       ctx.save();
       ctx.strokeStyle = colors.axis;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(center.x - radiusMax - 18, center.y);
-        ctx.lineTo(componentX + 72, center.y);
-        ctx.moveTo(center.x, motionTop);
-        ctx.lineTo(center.x, motionBottom);
-        ctx.moveTo(projectionX, motionTop);
-        ctx.lineTo(projectionX, motionBottom);
-        ctx.stroke();
+      ctx.lineTo(componentX + 72, center.y);
+      ctx.moveTo(center.x, motionTop);
+      ctx.lineTo(center.x, motionBottom);
+      ctx.moveTo(projectionX, motionTop);
+      ctx.lineTo(projectionX, motionBottom);
+      ctx.stroke();
       ctx.restore();
 
       ctx.save();
@@ -1077,6 +1121,52 @@
       ctx.stroke();
       ctx.restore();
 
+      componentSlots.forEach((slot) => {
+        ctx.save();
+        ctx.strokeStyle = slot.soft;
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(slot.x, center.y - radiusMax);
+        ctx.lineTo(slot.x, center.y + radiusMax);
+        ctx.stroke();
+        ctx.restore();
+        drawText(ctx, slot.metric, slot.x, motionTop - 6, {
+          color: slot.color,
+          font: "800 15px 'Yu Gothic UI', sans-serif"
+        });
+      });
+
+      drawDot(ctx, center, 4.8, colors.center);
+
+      drawText(ctx, "円運動", center.x, motionTop - 24, { color: colors.muted });
+      drawText(ctx, "単振動", projectionX, motionTop - 24, { color: colors.muted });
+      drawText(ctx, "成分ベクトル", componentX, motionTop - 24, { color: colors.muted });
+
+      drawGraphStatic(ctx, graphs.x, "x", "x", colors.x);
+      drawGraphStatic(ctx, graphs.v, "v", "v", colors.v);
+      drawGraphStatic(ctx, graphs.a, "a", "a", colors.a);
+      state.sceneDirty = false;
+    }
+
+    function drawScene() {
+      if (state.sceneDirty) drawStaticScene();
+      const ctx = mainCtx;
+      const { center, projectionX, componentX, orbitScale, vectorScaleV, vectorScaleA, graphs } = scene;
+      const values = valuesAt(state.time);
+      const { x, v, a, cosTheta } = values;
+      const radius = state.amplitude * orbitScale;
+      const point = { x: center.x + radius * cosTheta, y: center.y - x * orbitScale };
+      const projected = { x: projectionX, y: point.y };
+      const vEnd = { x: point.x - state.omega * x * vectorScaleV, y: point.y - v * vectorScaleV };
+      const aEnd = { x: point.x - state.amplitude * state.omega * state.omega * cosTheta * vectorScaleA, y: point.y - a * vectorScaleA };
+      clearCanvas(ctx, mainCanvas);
+
+      // Keep the translucent bands behind the cached orbit, axes and labels.
+      drawVectorBand(ctx, point, vEnd, projectionX - 18, colors.vectorBandV);
+      drawVectorBand(ctx, point, aEnd, projectionX + 18, colors.vectorBandA);
+      ctx.drawImage(staticCanvas, 0, 0);
+
       ctx.save();
       ctx.strokeStyle = "rgba(200, 93, 56, 0.48)";
       ctx.lineWidth = 2.4;
@@ -1093,48 +1183,23 @@
       ctx.strokeStyle = "rgba(47, 125, 143, 0.34)";
       ctx.beginPath();
       ctx.moveTo(projected.x + 10, projected.y);
-      ctx.lineTo(componentXPoint - 8, projected.y);
+      ctx.lineTo(componentX - 42, projected.y);
       ctx.stroke();
       ctx.restore();
 
       drawArrow(ctx, point, vEnd, colors.v, { lineWidth: 4.4, headLength: 14 });
       drawArrow(ctx, point, aEnd, colors.a, { lineWidth: 4.4, headLength: 14 });
-      drawVerticalArrow(ctx, projectionX - 18, projected.y, projectedVEnd.y, colors.v, { lineWidth: 4.4, headLength: 14 });
-      drawVerticalArrow(ctx, projectionX + 18, projected.y, projectedAEnd.y, colors.a, { lineWidth: 4.4, headLength: 14 });
-
-      const componentSlots = [
-        { metric: "x", label: "x", x: componentXPoint, value: x, scale: orbitScale, color: colors.x, soft: colors.xSoft },
-        { metric: "v", label: "v", x: componentX, value: v, scale: vectorScaleV, color: colors.v, soft: colors.vSoft },
-        { metric: "a", label: "a", x: componentX + 34, value: a, scale: vectorScaleA, color: colors.a, soft: colors.aSoft }
-      ];
-      componentSlots.forEach((slot) => {
-        ctx.save();
-        ctx.strokeStyle = slot.soft;
-        ctx.lineWidth = 8;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(slot.x, center.y - radiusMax);
-        ctx.lineTo(slot.x, center.y + radiusMax);
-        ctx.stroke();
-        ctx.restore();
-        drawVerticalArrow(ctx, slot.x, center.y, center.y - slot.value * slot.scale, slot.color, { lineWidth: 4.4, headLength: 13 });
-        drawText(ctx, slot.label, slot.x, motionTop - 6, {
-          color: slot.color,
-          font: "800 15px 'Yu Gothic UI', sans-serif"
-        });
-      });
-
-      drawDot(ctx, center, 4.8, colors.center);
+      drawVerticalArrow(ctx, projectionX - 18, projected.y, projected.y - v * vectorScaleV, colors.v, { lineWidth: 4.4, headLength: 14 });
+      drawVerticalArrow(ctx, projectionX + 18, projected.y, projected.y - a * vectorScaleA, colors.a, { lineWidth: 4.4, headLength: 14 });
+      for (const slot of componentSlots) {
+        drawVerticalArrow(ctx, slot.x, center.y, center.y - values[slot.metric] * slot.scale, slot.color, { lineWidth: 4.4, headLength: 13 });
+      }
       drawDot(ctx, point, 8.5, colors.object, { ring: colors.objectSoft });
       drawDot(ctx, projected, 8.5, colors.x, { ring: colors.xSoft });
-
-      drawText(ctx, "円運動", center.x, motionTop - 24, { color: colors.muted });
-      drawText(ctx, "単振動", projectionX, motionTop - 24, { color: colors.muted });
-      drawText(ctx, "成分ベクトル", componentX, motionTop - 24, { color: colors.muted });
-
-      drawGraph(ctx, graphs.x, "x", "x", colors.x, x);
-      drawGraph(ctx, graphs.v, "v", "v", colors.v, v);
-      drawGraph(ctx, graphs.a, "a", "a", colors.a, a);
+      drawGraph(ctx, graphs.x, "x", colors.x, x);
+      drawGraph(ctx, graphs.v, "v", colors.v, v);
+      drawGraph(ctx, graphs.a, "a", colors.a, a);
+      controls.bodyHandle.style.transform = `translate(${point.x * scene.scaleX}px, ${point.y * scene.scaleY}px) translate(-50%, -50%)`;
     }
 
     function updateDynamicReadouts() {
@@ -1145,6 +1210,9 @@
       setText(controls.aValue, formatNumber(a));
       setText(controls.vValueHead, `v = ${formatNumber(v)}`);
       setText(controls.aValueHead, `a = ${formatNumber(a)}`);
+      controls.timeline.value = String(state.time);
+      controls.timeline.setAttribute("aria-valuetext", `${formatNumber(state.time)}秒`);
+      setText(controls.timelineText, `${formatNumber(state.time)} / ${formatNumber(cycleInfo().activeDuration)} s`);
     }
 
     function updateStaticReadouts() {
@@ -1156,6 +1224,8 @@
       setText(controls.omegaText, formatOmega(state.omega));
       setText(controls.amplitudeText, formatNumber(state.amplitude));
       setText(controls.playPause, state.playing ? "一時停止" : "再生");
+      controls.playPause.setAttribute("aria-pressed", String(state.playing));
+      controls.timeline.max = String(cycleInfo().activeDuration);
       controls.playPause.classList.add("primary");
       controls.playPause.classList.remove("secondary");
       setMathHTML(
@@ -1177,11 +1247,16 @@
       if (options.updateStatic !== false) {
         updateStaticReadouts();
       }
-      updateDynamicReadouts();
       drawScene();
+      if (options.timestamp === undefined || state.lastReadoutTimestamp === null
+        || options.timestamp - state.lastReadoutTimestamp >= READOUT_INTERVAL_MS) {
+        updateDynamicReadouts();
+        state.lastReadoutTimestamp = options.timestamp ?? null;
+      }
     }
 
     function tick(timestamp) {
+      state.raf = null;
       if (state.lastTimestamp === null) {
         state.lastTimestamp = timestamp;
       }
@@ -1189,10 +1264,10 @@
       state.lastTimestamp = timestamp;
       if (state.playing) {
         state.time += elapsed * state.speed;
-        normalizeTime();
+        if (state.time >= cycleInfo().activeDuration) state.time = wrapTime(state.time);
       }
-      render({ updateStatic: false });
-      if (state.playing) {
+      render({ updateStatic: false, timestamp });
+      if (state.playing && !document.hidden) {
         state.raf = requestAnimationFrame(tick);
       } else {
         state.raf = null;
@@ -1200,7 +1275,7 @@
     }
 
     function ensureAnimation() {
-      if (state.raf === null && state.playing) {
+      if (state.raf === null && state.playing && !document.hidden) {
         state.lastTimestamp = null;
         state.raf = requestAnimationFrame(tick);
       }
@@ -1212,12 +1287,15 @@
         state.raf = null;
       }
       state.lastTimestamp = null;
+      state.lastReadoutTimestamp = null;
     }
 
     function setPlaying(playing) {
       state.playing = playing;
       updateStaticReadouts();
       if (state.playing) {
+        if (state.time >= cycleInfo().activeDuration) state.time = 0;
+        render({ updateStatic: false });
         ensureAnimation();
       } else {
         stopAnimation();
@@ -1226,6 +1304,7 @@
     }
 
     function resetAllConditions() {
+      finishDrag();
       state.time = 0;
       state.speed = INITIAL_CONDITIONS.speed;
       state.phase = INITIAL_CONDITIONS.phase;
@@ -1235,10 +1314,12 @@
       controls.phase.value = String(state.phase);
       controls.omega.value = String(state.omega);
       controls.amplitude.value = String(state.amplitude);
+      state.sceneDirty = true;
       setPlaying(false);
     }
 
     controls.playPause.addEventListener("click", () => {
+      finishDrag();
       setPlaying(!state.playing);
     });
 
@@ -1251,8 +1332,58 @@
     });
 
     controls.reset.addEventListener("click", () => {
-      state.time = 0;
+      seekTime(0);
+    });
+
+    controls.timeline.addEventListener("pointerdown", () => setPlaying(false));
+    controls.timeline.addEventListener("input", () => seekTime(Number(controls.timeline.value)));
+
+    function pointerAngle(event, rect) {
+      const x = (event.clientX - rect.left) * mainCanvas.width / rect.width - scene.center.x;
+      const y = scene.center.y - (event.clientY - rect.top) * mainCanvas.height / rect.height;
+      return Math.hypot(x, y) < 4 ? null : Math.atan2(y, x);
+    }
+
+    function finishDrag(event) {
+      if (!state.drag || (event && event.pointerId !== state.drag.pointerId)) return;
+      const { pointerId } = state.drag;
+      state.drag = null;
+      if (controls.bodyHandle.hasPointerCapture(pointerId)) controls.bodyHandle.releasePointerCapture(pointerId);
+    }
+
+    controls.bodyHandle.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0 || state.drag) return;
+      event.preventDefault();
+      const rect = mainCanvas.getBoundingClientRect();
+      const angle = pointerAngle(event, rect);
+      if (angle === null) return;
       setPlaying(false);
+      state.drag = { pointerId: event.pointerId, rect, angle };
+      controls.bodyHandle.setPointerCapture(event.pointerId);
+    });
+
+    controls.bodyHandle.addEventListener("pointermove", (event) => {
+      const drag = state.drag;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      const angle = pointerAngle(event, drag.rect);
+      if (angle === null) return;
+      const delta = Math.atan2(Math.sin(angle - drag.angle), Math.cos(angle - drag.angle));
+      drag.angle = angle;
+      const time = state.time + delta / state.omega;
+      state.time = time < 0 || time > cycleInfo().activeDuration ? wrapTime(time) : time;
+      render({ updateStatic: false });
+    });
+
+    for (const eventName of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      controls.bodyHandle.addEventListener(eventName, finishDrag);
+    }
+
+    controls.bodyHandle.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      if (event.key === "Home") seekTime(0);
+      else if (event.key === "End") seekTime(cycleInfo().activeDuration);
+      else setTimeFromThetaStep(["ArrowLeft", "ArrowDown"].includes(event.key) ? -1 : 1);
     });
 
     controls.speed.addEventListener("input", () => {
@@ -1265,24 +1396,47 @@
     });
 
     controls.phase.addEventListener("input", () => {
+      finishDrag();
       state.phase = snapPhase(Number(controls.phase.value));
       controls.phase.value = String(state.phase);
       state.time = 0;
+      state.sceneDirty = true;
       setPlaying(false);
     });
 
     controls.omega.addEventListener("input", () => {
+      finishDrag();
       state.omega = Number(controls.omega.value);
+      state.sceneDirty = true;
       normalizeTime();
       render();
     });
 
     controls.amplitude.addEventListener("input", () => {
+      finishDrag();
       state.amplitude = Number(controls.amplitude.value);
+      state.sceneDirty = true;
       render();
     });
 
-    window.addEventListener("resize", render);
+    const canvasResize = new ResizeObserver(([entry]) => {
+      finishDrag();
+      scene.scaleX = entry.contentRect.width / mainCanvas.width;
+      scene.scaleY = entry.contentRect.height / mainCanvas.height;
+      drawScene();
+    });
+    canvasResize.observe(mainCanvas);
+
+    document.addEventListener("visibilitychange", () => {
+      finishDrag();
+      if (document.hidden) stopAnimation();
+      else {
+        render({ updateStatic: false });
+        ensureAnimation();
+      }
+    });
+    window.addEventListener("pagehide", () => { finishDrag(); stopAnimation(); });
+    window.addEventListener("pageshow", ensureAnimation);
 
     render();
     ensureAnimation();
