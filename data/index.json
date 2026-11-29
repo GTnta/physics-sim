@@ -633,13 +633,30 @@
     {
       "id": "category-wave",
       "title": "波動",
-      "description": "教科書の単元ごとに、波の重ね合わせ・反射、共鳴、ドップラー効果のシミュレーターをまとめています。",
+      "description": "教科書の単元ごとに、波の発生・重ね合わせ・反射、共鳴、ドップラー効果のシミュレーターをまとめています。",
       "units": [
         {
           "id": "unit-wave-superposition",
           "title": "波の伝わり方",
           "description": "",
           "cards": [
+            {
+              "href": "./wave-generation/wave-generation.html",
+              "ariaLabel": "正弦波の発生シミュレーターを開く",
+              "icon": {
+                "theme": "wave",
+                "type": "image",
+                "src": "./assets/index-icons/sine-wave-generation-generated.png",
+                "alt": ""
+              },
+              "status": { "text": "公開中", "soon": false },
+              "field": "波動",
+              "title": "正弦波の発生",
+              "description": "円運動、波源の単振動、右に進む正弦波を観察し、注目した媒質点の変位を時間グラフで確認できます。",
+              "meta": ["波動", "正弦波", "波の伝わり方"],
+              "cta": "開く",
+              "soon": false
+            },
             {
               "href": "./wave-superposition/wave-superposition-sim.html",
               "ariaLabel": "",
@@ -858,6 +875,10 @@
     }
   ],
   "logs": [
+    {
+      "date": "2026-11-30",
+      "text": "正弦波の発生を正式公開。波源の振動が媒質に順に伝わる様子と、注目した媒質点の変位の時間変化を観察できます。"
+    },
     {
       "date": "2026-10-22",
       "text": "ケプラーの第三法則を正式公開。長半径の異なる2つの軌道と周期を、惑星の動きと時計で比較できます。"

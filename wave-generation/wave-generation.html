@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>正弦波の発生</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./wave-generation.css">
+  <script defer src="./wave-model.js"></script>
+  <script defer src="./wave-view.js"></script>
+  <script defer src="./wave-generation.js"></script>
+</head>
+<body class="wave-intro">
+  <main>
+    <header>
+      <nav class="page-nav"><a href="../index.html#unit-wave-superposition">一覧へ戻る</a><span>波動 / 波の伝わり方</span></nav>
+      <h1>正弦波の発生</h1>
+      <p>波源の揺れが、となりへ、となりへと遅れて伝わっていくことで波ができます。単振動が伝わる場合正弦波となります。</p>
+    </header>
+    <section class="stage" aria-label="正弦波の発生シミュレーション">
+      <div class="controls" aria-label="波の操作">
+        <div class="settings" aria-label="パラメーター">
+          <label class="range-control"><span>波の速さ <output id="speedValue">4.0 m/s</output></span><input id="speed" type="range" min="2" max="6" step=".1" value="4" aria-label="波の速さ"></label>
+          <label class="range-control"><span>振動数 <output id="frequencyValue">1.00 Hz</output></span><input id="frequency" type="range" min=".5" max="1.5" step=".05" value="1" aria-label="振動数"></label>
+          <label class="range-control"><span>振幅 <output id="amplitudeValue">1.5 m</output></span><input id="amplitude" type="range" min=".5" max="2" step=".1" value="1.5" aria-label="振幅"></label>
+          <button id="reset" type="button">条件をリセット</button>
+        </div>
+        <div class="switches" aria-label="波形の表示">
+          <label class="switch"><input type="checkbox" id="showOrbit" role="switch" checked><span class="switch-track" aria-hidden="true"></span>円運動</label>
+          <label class="switch"><input type="checkbox" id="showWaveLine" role="switch" checked><span class="switch-track" aria-hidden="true"></span>波形の線</label>
+          <label class="switch"><input type="checkbox" id="showParticles" role="switch" checked><span class="switch-track" aria-hidden="true"></span>媒質点</label>
+          <label class="switch"><input type="checkbox" id="showParticleGuides" role="switch" checked><span class="switch-track" aria-hidden="true"></span>媒質点の補助線</label>
+          <label class="switch"><input type="checkbox" id="showAmplitude" role="switch"><span class="switch-track" aria-hidden="true"></span>振幅の矢印</label>
+          <label class="switch"><input type="checkbox" id="showWavelength" role="switch"><span class="switch-track" aria-hidden="true"></span>波長の矢印</label>
+        </div>
+        <div class="playback" aria-label="再生操作">
+          <div class="button-group">
+            <button id="stepBack" type="button" class="frame-button" aria-label="15度戻す" title="15°戻す" disabled><span class="triangle back" aria-hidden="true"></span></button>
+            <button id="play" class="primary" type="button">再生</button>
+            <button id="stepForward" type="button" class="frame-button" aria-label="15度進める" title="15°進める"><span class="triangle" aria-hidden="true"></span></button>
+            <button id="rewind" type="button" title="時刻を0に戻す"><i>t</i> = 0</button>
+          </div>
+          <label class="range-control rate-control"><span>再生速度 <output id="rateValue">0.50×</output></span><input id="rate" type="range" min=".25" max="2" step=".25" value=".5" aria-label="再生速度"></label>
+        </div>
+      </div>
+      <section class="plot" aria-label="波形">
+        <div class="plot-head"><h2>波形 <i>y–x</i></h2><output id="probeValue" data-origin>注目点 x = 0.00 m</output></div>
+        <div class="canvas-wrap">
+          <canvas id="waveCanvas" class="wave-canvas" aria-label="円運動、波源の単振動と右に進む正弦波"></canvas>
+          <div id="probeHandle" class="probe-hit" role="slider" tabindex="0" aria-label="注目点の位置" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" title="注目点を左右にドラッグ"></div>
+          <button id="orbitHandle" class="point-hit" type="button" aria-label="円周に沿って時刻を動かす" title="円周に沿ってドラッグ"></button>
+        </div>
+      </section>
+      <section class="plot" aria-labelledby="graphHeading">
+        <div class="plot-head graph-head">
+          <h2 id="graphHeading">注目点の <i>y–t</i> グラフ</h2>
+          <label class="switch"><input type="checkbox" id="showGraph" role="switch" aria-label="y-tグラフを表示" aria-controls="graphBody"><span class="switch-track" aria-hidden="true"></span></label>
+          <output id="yValue" hidden>t = 0.00 s / y = 0.00 m / x = 0.00 m</output>
+        </div>
+        <div id="graphBody" class="canvas-wrap" hidden>
+          <canvas id="graphCanvas" class="graph-canvas" aria-label="注目点の上下運動と変位の時間変化"></canvas>
+          <button id="graphHandle" class="point-hit" type="button" aria-label="注目点を上下に動かして時刻を変える" title="注目点を上下にドラッグ"></button>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
