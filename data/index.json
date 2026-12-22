@@ -594,7 +594,7 @@
                 "src": "./assets/index-icons/simple-pendulum-generated.png",
                 "alt": ""
               },
-              "status": { "text": "試作", "soon": false },
+              "status": { "text": "公開中", "soon": false },
               "field": "力学",
               "title": "単振り子",
               "description": "糸の長さや振幅、重力加速度を変え、小角近似と近似なしの運動・周期を比較できます。",
@@ -611,7 +611,7 @@
                 "src": "./assets/index-icons/wave-equation-generated.png",
                 "alt": ""
               },
-              "status": { "text": "試作", "soon": false },
+              "status": { "text": "公開中", "soon": false },
               "field": "力学",
               "title": "単振動から波の式へ",
               "description": "波源の振動が位置xに届くまでの時間を図とグラフで追い、右に進む正弦波の式を段階的に導きます。",
@@ -909,6 +909,14 @@
     }
   ],
   "logs": [
+    {
+      "date": "2026-12-23",
+      "text": "単振り子を正式公開。糸の長さや振幅、重力加速度を変え、小角近似と近似なしの周期を比較できます。"
+    },
+    {
+      "date": "2026-12-23",
+      "text": "「単振動から波の式へ」を正式公開。波源と注目点の振動の時間差から、右向きに進む正弦波の式を段階的に導きます。"
+    },
     {
       "date": "2026-11-30",
       "text": "正弦波の発生を正式公開。波源の振動が媒質に順に伝わる様子と、注目した媒質点の変位の時間変化を観察できます。"
