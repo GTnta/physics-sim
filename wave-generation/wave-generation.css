@@ -96,6 +96,12 @@ canvas { width: 100%; display: block; touch-action: pan-y pinch-zoom; }
 .wave-intro .graph-canvas { height: 228px; }
 .wave-intro .settings { border-top: 0; align-items: center; }
 .wave-intro .controls { display: grid; gap: 4px; }
+#directionToggle { min-width: 100px; min-height: 34px; font-size: 13px; }
+.wave-intro #directionToggle[aria-pressed="true"] { color: var(--wave); background: #e5f0f2; border-color: #afc9cf; }
+.wave-playback { grid-template-columns: max-content minmax(120px, 225px) max-content; }
+.wave-heading { flex-wrap: wrap; }
+.probe-readouts { display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 2px 12px; min-width: 0; }
+.wave-heading #phaseValue { color: var(--muted); }
 .derivation-controls { display: grid; grid-template-columns: auto minmax(100px, 1fr) auto; gap: 10px; align-items: center; }
 .derivation-controls .primary { min-width: 96px; }
 .derive-canvas { height: 282px; }
@@ -145,4 +151,8 @@ canvas { width: 100%; display: block; touch-action: pan-y pinch-zoom; }
   header { padding-inline: 10px; }
   h1 { font-size: 24px; }
   .equations math { font-size: 19px; }
+}
+@media (max-width: 620px) {
+  .wave-playback { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+  .wave-playback .button-group { grid-column: 1 / -1; }
 }

@@ -33,7 +33,7 @@
           <label class="switch"><input type="checkbox" id="showAmplitude" role="switch"><span class="switch-track" aria-hidden="true"></span>振幅の矢印</label>
           <label class="switch"><input type="checkbox" id="showWavelength" role="switch"><span class="switch-track" aria-hidden="true"></span>波長の矢印</label>
         </div>
-        <div class="playback" aria-label="再生操作">
+        <div class="playback wave-playback" aria-label="再生操作と進行方向">
           <div class="button-group">
             <button id="stepBack" type="button" class="frame-button" aria-label="15度戻す" title="15°戻す" disabled><span class="triangle back" aria-hidden="true"></span></button>
             <button id="play" class="primary" type="button">再生</button>
@@ -41,10 +41,11 @@
             <button id="rewind" type="button" title="時刻を0に戻す"><i>t</i> = 0</button>
           </div>
           <label class="range-control rate-control"><span>再生速度 <output id="rateValue">0.50×</output></span><input id="rate" type="range" min=".25" max="2" step=".25" value=".5" aria-label="再生速度"></label>
+          <button id="directionToggle" type="button" aria-label="負方向に進む波" aria-pressed="false" title="波の進行方向を切り替える">正方向 →</button>
         </div>
       </div>
       <section class="plot" aria-label="波形">
-        <div class="plot-head"><h2>波形 <i>y–x</i></h2><output id="probeValue" data-origin>注目点 x = 0.00 m</output></div>
+        <div class="plot-head wave-heading"><h2>波形 <i>y–x</i></h2><div class="probe-readouts"><output id="phaseValue" hidden></output><output id="probeValue" data-origin>注目点 x = 0.00 m</output></div></div>
         <div class="canvas-wrap">
           <canvas id="waveCanvas" class="wave-canvas" aria-label="円運動、波源の単振動と右に進む正弦波"></canvas>
           <div id="probeHandle" class="probe-hit" role="slider" tabindex="0" aria-label="注目点の位置" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" title="注目点を左右にドラッグ"></div>

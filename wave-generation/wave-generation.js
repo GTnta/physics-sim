@@ -10,6 +10,7 @@
     amplitude: Number(byId("amplitude").defaultValue),
     rate: Number(byId("rate").defaultValue),
     probe: 0,
+    direction: 1,
     phase: 0
   };
   // The medium keeps the same particle positions as speed and frequency change.
@@ -20,6 +21,7 @@
   const orbit = byId("showOrbit"), amplitudeGuide = byId("showAmplitude"), wavelengthGuide = byId("showWavelength");
   const waveLine = byId("showWaveLine"), particles = byId("showParticles"), particleGuides = byId("showParticleGuides");
   const showGraph = byId("showGraph"), graphBody = byId("graphBody"), play = byId("play");
+  const directionToggle = byId("directionToggle"), phaseValue = byId("phaseValue");
   const probeValue = byId("probeValue"), yValue = byId("yValue"), stepBack = byId("stepBack");
   const orbitHandle = byId("orbitHandle"), graphHandle = byId("graphHandle"), probeHandle = byId("probeHandle");
   const compactPlot = width => width < 560;
@@ -29,7 +31,13 @@
   const plotPaper = "#fffefa";
   const probeColor = () => state.probe === 0 ? colors.source : colors.probe;
   const probePosition = x => clamp(Math.round(x / particleStep), 0, particleCount) * particleStep;
-  const arrival = () => state.probe / state.speed;
+  const originName = () => state.direction > 0 ? "波源" : "原点";
+  const arrival = () => state.direction > 0 ? state.probe / state.speed : 0;
+  const probeReached = () => state.time >= arrival();
+  const phaseAt = x => angle(state.direction * x, state.time, state);
+  const waveAt = (x, time = state.time) => state.direction > 0
+    ? emittedDisplacement(x, time, state)
+    : displacement(-x, time, state);
   const graphDuration = () => Math.floor(graphSpan * state.frequency + 1e-9) * period(state);
   function graphLoopStart() {
     const duration = graphDuration();
@@ -81,7 +89,7 @@
     }
     arrow(ctx, left, zero, right + 12, zero, axis);
     label(ctx, "x [m]", w - 4, zero + 16, { align: "right" });
-    label(ctx, "波源", left - 25, 16, { color: colors.source, align: "right" });
+    label(ctx, originName(), left - 25, 16, { color: colors.source, align: "right" });
     if (orbit.checked) label(ctx, "円運動", center, 16);
   }
 
@@ -97,7 +105,7 @@
           const x = i * particleStep;
           if ((i % 3 === 0) !== major || (x <= front) !== affected) continue;
           const px = left + i * pixelSpacing;
-          const py = zero - emittedDisplacement(x, state.time, state) * scale;
+          const py = zero - waveAt(x) * scale;
           ctx.moveTo(px + dotRadius, py);
           ctx.arc(px, py, dotRadius, 0, tau);
         }
@@ -111,13 +119,13 @@
     const toX = x => left + (right - left) * x / length;
     const radius = state.amplitude * scale;
     const sourceY = zero - displacement(0, state.time, state) * scale;
-    const probeX = toX(state.probe), probeY = zero - emittedDisplacement(state.probe, state.time, state) * scale;
-    const front = Math.min(length, state.speed * state.time);
+    const probeX = toX(state.probe), probeY = zero - waveAt(state.probe) * scale;
+    const front = state.direction > 0 ? Math.min(length, state.speed * state.time) : length;
     ctx.fillStyle = colors.softProbe;
     ctx.fillRect(probeX - 7, 27, 14, h - 47);
     line(ctx, probeX, 27, probeX, h - 20, colors.probe, 1, [3, 5]);
     if (orbit.checked) {
-      const orbX = center + radius * Math.cos(angle(0, state.time, state));
+      const theta = phaseAt(0), orbX = center + radius * Math.cos(theta);
       ctx.beginPath();
       ctx.strokeStyle = axis;
       ctx.lineWidth = 1.4;
@@ -125,15 +133,21 @@
       ctx.arc(center, zero, radius, 0, tau);
       ctx.stroke();
       ctx.setLineDash([]);
+      const probeOrbX = state.probe !== 0 && probeReached() ? center + radius * Math.cos(phaseAt(state.probe)) : null;
+      if (probeOrbX !== null) {
+        line(ctx, probeOrbX, probeY, probeX, probeY, "rgba(40,116,86,.32)", .9, [3, 5]);
+        line(ctx, center, zero, probeOrbX, probeY, colors.probe, 1.4);
+      }
       line(ctx, center, zero, orbX, sourceY, colors.source, 1.5);
       line(ctx, orbX, sourceY, left, sourceY, colors.source, 1, [3, 4]);
       dot(ctx, center, zero, axis, 2.4);
       dot(ctx, orbX, sourceY, colors.source, 5);
+      if (probeOrbX !== null) drawProbeDot(ctx, probeOrbX, probeY);
       place(orbitHandle, orbX, sourceY);
     }
     line(ctx, left, zero - radius - 8, left, zero + radius + 8, axis);
     if (waveLine.checked && front > 0) {
-      curve(ctx, left, toX(front), u => zero - emittedDisplacement(u * front, state.time, state) * scale, "#7398a1", 1.25);
+      curve(ctx, left, toX(front), u => zero - waveAt(u * front) * scale, "#7398a1", 1.25);
     }
     if (particles.checked) paintParticles(ctx, left, right, zero, scale, front);
     const top = zero - radius;
@@ -167,7 +181,7 @@
   function graphBackground(ctx, w, h) {
     const { probeX, left, right, zero, scale, compact } = graphGeometry(w, h);
     const color = probeColor();
-    label(ctx, state.probe === 0 ? "波源" : "注目点", probeX, 13, { color });
+    label(ctx, state.probe === 0 ? originName() : "注目点", probeX, 13, { color });
     line(ctx, probeX, 25, probeX, h - 22, axis);
     arrow(ctx, left, zero, right + 12, zero, axis);
     arrow(ctx, left, h - 22, left, 6, axis);
@@ -187,7 +201,7 @@
       label(ctx, String(i), x, h - 10, { size: compact ? 11 : 12 });
     }
     const end = graphDuration();
-    const at = t => t < graphDelay ? zero : zero - displacement(state.probe, t, state) * scale;
+    const at = t => t < graphDelay ? zero : zero - displacement(state.direction * state.probe, t, state) * scale;
     curve(ctx, left, toX(end), u => at(u * end), color, 1.9);
     if (end < graphSpan - 1e-8) {
       ctx.globalAlpha = .29;
@@ -200,7 +214,7 @@
   function paintGraph(ctx, w, h) {
     const { probeX, left, right, zero, scale } = graphGeometry(w, h);
     const color = probeColor();
-    const y = zero - emittedDisplacement(state.probe, state.time, state) * scale;
+    const y = zero - waveAt(state.probe) * scale;
     const x = left + (right - left) * graphTime() / graphSpan;
     line(ctx, probeX, y, x, y, color, .8, [4, 6]);
     line(ctx, x, zero, x, y, color, .8, [3, 4]);
@@ -228,8 +242,13 @@
   let lastReadout = -Infinity;
   function readout() {
     stepBack.disabled = state.time === 0;
+    phaseValue.hidden = !orbit.checked || state.probe === 0;
+    if (!phaseValue.hidden) {
+      const degrees = 360 * state.frequency * state.probe / state.speed;
+      setText(phaseValue, probeReached() ? `位相の${state.direction > 0 ? "遅れ" : "進み"} ${fixed(degrees, 1)}°` : "未到達");
+    }
     if (showGraph.checked) {
-      setText(yValue, `t = ${fixed(graphTime())} s / y = ${fixed(emittedDisplacement(state.probe, state.time, state))} m / x = ${fixed(state.probe)} m`);
+      setText(yValue, `t = ${fixed(graphTime())} s / y = ${fixed(waveAt(state.probe))} m / x = ${fixed(state.probe)} m`);
     }
   }
   const playback = clock((elapsed, now) => {
@@ -267,6 +286,9 @@
     setText(byId("frequencyValue"), `${fixed(state.frequency)} Hz`);
     setText(byId("amplitudeValue"), `${fixed(state.amplitude, 1)} m`);
     setText(byId("rateValue"), `${fixed(state.rate)}×`);
+    setText(directionToggle, state.direction > 0 ? "正方向 →" : "← 負方向");
+    directionToggle.setAttribute("aria-pressed", String(state.direction < 0));
+    waveCanvas.setAttribute("aria-label", state.direction > 0 ? "円運動、波源の単振動と右に進む正弦波" : "円運動、原点の単振動と左に進む正弦波");
     orbitHandle.hidden = !orbit.checked;
     graphBody.hidden = yValue.hidden = !showGraph.checked;
     updateProbe();
@@ -295,6 +317,11 @@
       updateControls();
     });
   }
+  directionToggle.addEventListener("click", () => {
+    state.direction *= -1;
+    wave.invalidate();
+    updateControls();
+  });
   orbit.addEventListener("change", () => { wave.invalidate(); updateControls(); });
   showGraph.addEventListener("change", updateControls);
   for (const toggle of [waveLine, particles, amplitudeGuide, wavelengthGuide]) toggle.addEventListener("change", () => wave.draw());
@@ -337,7 +364,7 @@
 
   let verticalStart;
   pointerDrag(graphHandle, event => {
-    const theta = angle(state.probe, state.time, state);
+    const theta = phaseAt(state.probe);
     const sin = Math.sin(theta);
     // The current phase selects the local branch of the inverse sine.
     const slope = Math.cos(theta + 1e-9) < 0 ? -1 : 1;
