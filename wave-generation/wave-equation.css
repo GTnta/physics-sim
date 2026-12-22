@@ -1,0 +1,37 @@
+.derive-toolbar { display: grid; gap: 4px; }
+.derive-steps, .derive-playback {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; max-width: 760px;
+}
+.derive-steps { grid-template-columns: auto minmax(0, 1fr); }
+.wave-equation .step-control { grid-area: auto; }
+.derive-playback .primary { inline-size: 96px; padding-inline: 0; }
+.derive-time input { accent-color: var(--muted); }
+.derive-time output { color: var(--muted); }
+.wave-equation header { padding-block: 6px; }
+.wave-equation .page-nav a, .wave-equation .page-nav span { min-height: 30px; }
+.derive-wave { height: 192px; }
+.derive-graph { height: 174px; }
+.wave-equation .probe-hit { top: 25px; height: calc(100% - 52px); }
+.graph-key > div { display: flex; gap: 12px; font-size: 13px; font-weight: 650; }
+.graph-key span::before { content: ""; display: inline-block; width: 14px; margin-right: 5px; vertical-align: middle; border-top: 2px solid; }
+.key-source { color: var(--source); }
+.key-probe { color: var(--probe); }
+.graph-key .key-probe::before { border-top-style: dashed; }
+.derive-lesson { min-width: 0; padding: 0 8px 5px; }
+.derive-lesson p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.derive-lesson .equations { margin-top: 0; gap: 5px 14px; padding-block: 4px; }
+.derive-lesson .equations output { color: var(--muted); font-size: 14px; }
+@media (max-width: 560px) {
+  .derive-wave { height: 190px; }
+  .derive-graph { height: 170px; }
+  .derive-steps, .derive-playback { gap: 7px; }
+  .derive-playback .primary { inline-size: 76px; }
+  .derive-toolbar .frame-button { inline-size: 36px; }
+  .graph-key { flex-wrap: wrap; }
+}
+@media (max-width: 360px) {
+  .derive-playback { grid-template-columns: 1fr auto; }
+  .derive-time { grid-column: 1 / -1; grid-row: 2; }
+  .graph-key > div { gap: 7px; }
+  .derive-lesson .equations math { font-size: 18px; }
+}

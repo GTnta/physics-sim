@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>単振動から波の式へ</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./wave-generation.css">
+  <link rel="stylesheet" href="./wave-equation.css">
+  <script defer src="./wave-model.js"></script>
+  <script defer src="./wave-view.js"></script>
+  <script defer src="./wave-equation.js"></script>
+</head>
+<body class="wave-intro wave-equation">
+  <main>
+    <header>
+      <nav class="page-nav"><a href="../index.html#unit-circular-motion">一覧へ戻る</a><span>力学 / 円運動・単振動</span></nav>
+      <h1>単振動から波の式へ</h1>
+      <p>離れた媒質点は、波源より遅れて同じ振動をします。その時間差から、右に進む正弦波の式を導きます。</p>
+    </header>
+    <section class="stage" aria-label="波の式の導出">
+      <div class="derive-toolbar">
+        <div class="derive-steps">
+          <div class="button-group">
+            <button id="previous" class="frame-button" type="button" aria-label="前のステップ" title="前のステップ" disabled><span class="triangle back" aria-hidden="true"></span></button>
+            <button id="next" class="frame-button" type="button" aria-label="次のステップ" title="次のステップ"><span class="triangle" aria-hidden="true"></span></button>
+          </div>
+          <label class="range-control step-control"><span>導出のステップ <output id="stepValue">1 / 5</output></span><input id="step" type="range" min="1" max="5" step="1" value="1" aria-label="導出のステップ"></label>
+        </div>
+        <div class="derive-playback">
+          <div class="button-group">
+            <button id="derivePlay" class="primary" type="button">再生</button>
+            <button id="rewind" type="button" title="このステップの開始位置へ">先頭へ</button>
+          </div>
+          <label class="range-control derive-time"><span>時刻 <output id="timeValue">0.00 s</output></span><input id="time" type="range" min="0" max="2" step="any" value="0" aria-label="現在の時刻"></label>
+          <div class="button-group">
+            <button id="stepBack" class="frame-button" type="button" aria-label="15度戻す" title="15°戻す" disabled><span class="triangle back" aria-hidden="true"></span></button>
+            <button id="stepForward" class="frame-button" type="button" aria-label="15度進める" title="15°進める"><span class="triangle" aria-hidden="true"></span></button>
+          </div>
+        </div>
+      </div>
+      <section class="plot" aria-labelledby="stepTitle">
+        <div class="plot-head"><h2 id="stepTitle" aria-live="polite">波源の単振動</h2><output id="probeValue" hidden></output></div>
+        <div class="canvas-wrap">
+          <canvas id="deriveCanvas" class="derive-wave" aria-label="波源の単振動と右向きに伝わる波"></canvas>
+          <div id="positionHandle" class="probe-hit" role="slider" tabindex="0" aria-label="注目点の位置" aria-orientation="horizontal" aria-valuemin="0.5" aria-valuemax="8" aria-valuenow="3" hidden></div>
+        </div>
+      </section>
+      <section id="compare" class="plot" aria-labelledby="graphTitle" hidden>
+        <div class="plot-head graph-key">
+          <h2 id="graphTitle">変位の時間変化 <i>y–t</i></h2>
+          <div><span class="key-source">波源</span><span class="key-probe">注目点</span></div>
+        </div>
+        <canvas id="compareCanvas" class="derive-graph" aria-label="波源と注目点を同じ時刻軸で比較した変位のグラフ"></canvas>
+      </section>
+      <section class="derive-lesson" aria-label="式の導出">
+        <div data-step="1">
+          <div class="equations">
+            <math class="result"><mrow><mi>y</mi><mo>(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>A</mi><mi mathvariant="normal">sin</mi><mo>(</mo><mi>ω</mi><mi>t</mi><mo>+</mo><mi>φ</mi><mo>)</mo></mrow></math>
+          </div>
+          <p>原点の波源は単振動します。図では平衡位置から振動を始める例（<i>φ</i> = 0）を使います。</p>
+        </div>
+        <div data-step="2" hidden>
+          <div class="equations">
+            <math class="result"><mrow><mi>Δ</mi><mi>t</mi><mo>=</mo><mfrac><mi>x</mi><mi>v</mi></mfrac></mrow></math>
+            <output id="delayValue"></output>
+          </div>
+          <p>速さ <i>v</i> で右に進む振動が距離 <i>x</i> を伝わるまで、注目点は平衡位置にとどまります。</p>
+        </div>
+        <div data-step="3" hidden>
+          <div class="equations">
+            <math class="result"><mrow><msub><mi>t</mi><mtext>注目点</mtext></msub><mo>−</mo><msub><mi>t</mi><mtext>波源</mtext></msub><mo>=</mo><mfrac><mi>x</mi><mi>v</mi></mfrac></mrow></math>
+          </div>
+          <p>最初の山を目印にすると、注目点には同じ山が <i>x/v</i> だけ後に現れます。この遅れは山に限りません。</p>
+        </div>
+        <div data-step="4" hidden>
+          <div class="equations">
+            <math><mrow><mi>y</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>y</mi><mo>(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo>−</mo><mfrac><mi>x</mi><mi>v</mi></mfrac><mo>)</mo></mrow></math>
+            <math class="result"><mrow><mo>=</mo><mi>A</mi><mi mathvariant="normal">sin</mi><mo>{</mo><mi>ω</mi><mo>(</mo><mi>t</mi><mo>−</mo><mfrac><mi>x</mi><mi>v</mi></mfrac><mo>)</mo><mo>+</mo><mi>φ</mi><mo>}</mo></mrow></math>
+          </div>
+          <p>振動が届いた後、注目点の時刻 <i>t</i> の変位は、<i>x/v</i> だけ前の波源の変位です。その時刻を波源の式に代入します。</p>
+        </div>
+        <div data-step="5" hidden>
+          <div class="equations">
+            <math><mrow><mi>ω</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>T</mi></mfrac><mo>,</mo><mspace width=".5em"></mspace><mi>λ</mi><mo>=</mo><mi>v</mi><mi>T</mi></mrow></math>
+            <math class="result"><mrow><mi>y</mi><mo>=</mo><mi>A</mi><mi mathvariant="normal">sin</mi><mo>{</mo><mn>2</mn><mi>π</mi><mo>(</mo><mfrac><mi>t</mi><mi>T</mi></mfrac><mo>−</mo><mfrac><mi>x</mi><mi>λ</mi></mfrac><mo>)</mo><mo>+</mo><mi>φ</mi><mo>}</mo></mrow></math>
+          </div>
+          <p>波は1周期 <i>T</i> の間に1波長 <i>λ</i> 進みます。この関係と角振動数の式を使い、時間と位置をそれぞれ周期と波長で表します。</p>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

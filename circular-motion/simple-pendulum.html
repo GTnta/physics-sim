@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>単振り子</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./simple-pendulum.css">
+  <script defer src="./pendulum-peg-physics.js"></script>
+  <script defer src="./simple-pendulum-physics.js"></script>
+  <script defer src="./simple-pendulum.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="page-head">
+      <nav class="page-nav"><a href="../index.html#unit-circular-motion">一覧へ戻る</a><span>力学 / 円運動・単振動</span></nav>
+      <h1>単振り子</h1>
+      <p>糸につるしたおもりの往復運動。糸の長さや振れ角によって、1往復にかかる時間はどう変わるでしょうか。</p>
+    </header>
+
+    <section class="stage" aria-label="単振り子のシミュレーション">
+      <div class="instrument">
+        <div class="canvas-wrap">
+          <canvas id="pendulumCanvas" aria-label="糸につるしたおもりの運動"></canvas>
+          <button id="bobHandle" class="bob-handle" type="button" aria-label="おもり。左右にドラッグ、または矢印キーで放す角度を調整"></button>
+        </div>
+        <div class="instrument-side">
+          <div class="reading">
+            <label for="periodValue">周期 <i>T</i></label>
+            <div class="period"><output id="periodValue">2.01</output><span>s</span></div>
+            <div id="comparison" class="comparison" hidden>小角近似の周期 <output id="referencePeriod">2.01 s</output></div>
+          </div>
+          <fieldset class="choice mode">
+            <legend>運動モデル</legend>
+            <div class="segments">
+              <label><input type="radio" name="model" value="small" checked><span>小角近似</span></label>
+              <label><input type="radio" name="model" value="exact"><span>近似なし</span></label>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="playback">
+          <button id="play" class="primary" type="button"><span id="playIcon" class="play-icon" aria-hidden="true"></span><span id="playLabel">再生</span></button>
+          <button id="rewind" type="button"><span class="rewind-icon" aria-hidden="true">&#8634;</span>初期位置へ</button>
+        </div>
+        <div class="settings">
+          <label class="parameter" for="length">
+            <span><span>糸の長さ <i>L</i></span><output id="lengthValue">1.00 m</output></span>
+            <input id="length" type="range" min="0.5" max="2" step="0.05" value="1">
+          </label>
+          <label class="parameter" for="amplitude">
+            <span><span>振幅 <i>&theta;<sub>0</sub></i></span><output id="amplitudeValue">10&deg;</output></span>
+            <input id="amplitude" type="range" min="1" max="90" step="1" value="10">
+          </label>
+          <fieldset class="choice gravity">
+            <legend>重力加速度 <i>g</i></legend>
+            <div class="gravity-options">
+              <div class="segments">
+                <label><input type="radio" name="planet" value="9.8" checked><span>地球</span></label>
+                <label><input type="radio" name="planet" value="1.62"><span>月</span></label>
+              </div>
+              <output id="gravityValue">9.80 m/s&sup2;</output>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

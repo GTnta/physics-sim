@@ -584,6 +584,40 @@
               ],
               "cta": "開く",
               "soon": false
+            },
+            {
+              "href": "./circular-motion/simple-pendulum.html",
+              "ariaLabel": "単振り子を開く",
+              "icon": {
+                "theme": "mechanics",
+                "type": "image",
+                "src": "./assets/index-icons/simple-pendulum-generated.png",
+                "alt": ""
+              },
+              "status": { "text": "試作", "soon": false },
+              "field": "力学",
+              "title": "単振り子",
+              "description": "糸の長さや振幅、重力加速度を変え、小角近似と近似なしの運動・周期を比較できます。",
+              "meta": ["力学", "単振動", "周期"],
+              "cta": "開く",
+              "soon": false
+            },
+            {
+              "href": "./wave-generation/wave-equation.html",
+              "ariaLabel": "単振動から波の式へを開く",
+              "icon": {
+                "theme": "mechanics",
+                "type": "image",
+                "src": "./assets/index-icons/wave-equation-generated.png",
+                "alt": ""
+              },
+              "status": { "text": "試作", "soon": false },
+              "field": "力学",
+              "title": "単振動から波の式へ",
+              "description": "波源の振動が位置xに届くまでの時間を図とグラフで追い、右に進む正弦波の式を段階的に導きます。",
+              "meta": ["力学", "単振動", "波の式"],
+              "cta": "開く",
+              "soon": false
             }
           ]
         },
