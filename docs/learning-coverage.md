@@ -57,6 +57,7 @@
 | ドップラー効果 平面波 | `doppler-effect/doppler-plane-wave-sim.html` | 今回補足: 放出位置・時刻を固定した波面と到達イベント |
 | ドップラー効果 点波源 | `doppler-effect/doppler-point-source-sim.html` | 2026-11-30補足: 放出位置を中心とした円形波面、観測点ごとの到達判定、理論値の適用範囲 |
 | 運動する反射板のドップラー効果 | `doppler-effect/doppler-moving-reflector-sim.html` | 既存の波・矢印・数値・式の区別に関する記録を保持 |
+| 気体分子運動論 | `gas-kinetic-theory/gas-kinetic-theory.html` | 一覧に仮公開。分子の運動・衝突から圧力と内部エネルギーを導く段階表示、作図、連続再生のレビューを記録 |
 
 ## 今回の共通の記録
 

@@ -665,6 +665,36 @@
       ]
     },
     {
+      "id": "category-thermal",
+      "title": "熱・気体",
+      "description": "気体分子の運動から、気体の圧力と内部エネルギーを考えます。",
+      "units": [
+        {
+          "id": "unit-gas-kinetic-theory",
+          "title": "気体分子運動論",
+          "description": "",
+          "cards": [
+            {
+              "href": "./gas-kinetic-theory/gas-kinetic-theory.html",
+              "ariaLabel": "気体分子運動論の仮公開教材を開く",
+              "icon": {
+                "type": "image",
+                "src": "./assets/index-icons/gas-kinetic-theory.png",
+                "alt": ""
+              },
+              "status": { "text": "仮公開", "soon": false },
+              "field": "熱・気体",
+              "title": "気体分子運動論",
+              "description": "立方体の容器の中の分子を追い、衝突による力積・圧力・内部エネルギーを図と式で段階的に導きます。",
+              "meta": ["熱・気体", "力積", "圧力", "内部エネルギー"],
+              "cta": "開く",
+              "soon": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "category-wave",
       "title": "波動",
       "description": "教科書の単元ごとに、波の発生・重ね合わせ・反射、共鳴、ドップラー効果のシミュレーターをまとめています。",

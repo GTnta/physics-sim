@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="gas-kinetic-theory.css">
+  <script defer src="gas-kinetic-lesson.js"></script>
+  <script defer src="gas-kinetic-reaction.js"></script>
+  <script defer src="gas-kinetic-view.js"></script>
+  <script defer src="gas-kinetic-theory.js"></script>
+  <title>気体分子運動論｜圧力から内部エネルギーへ</title>
+</head>
+<body>
+  <main>
+    <header>
+      <nav><a href="../index.html#unit-gas-kinetic-theory">一覧へ戻る</a><span>熱・気体</span></nav>
+      <h1>気体分子運動論</h1>
+      <p>立方体の容器を飛び回る分子の運動から、気体の圧力と内部エネルギーを求めます。</p>
+      <details id="supplements" class="supplements">
+        <summary>補足を見る</summary>
+        <div class="supplement-options">
+          <button class="supplement" type="button" data-scene="mean">なぜ速度成分を二乗してから平均するのか</button>
+          <button class="supplement" type="button" data-scene="direction">熱運動が等方的とはどういうことか</button>
+        </div>
+      </details>
+    </header>
+    <section class="lesson" aria-label="圧力の導出">
+      <div class="controls">
+        <div class="navigation" id="navigation">
+          <button id="previous" type="button">前へ</button>
+          <label><span class="sr-only">説明の場面</span><select id="scene"></select></label>
+          <button id="next" type="button">次へ</button>
+        </div>
+        <button id="resume" type="button" hidden>導出に戻る</button>
+        <div class="playback" id="playback">
+          <button id="play" type="button">再生</button>
+          <button id="restart" type="button">もう一度</button>
+          <input id="time" type="range" min="0" max="1000" value="0" aria-label="場面内の時刻">
+        </div>
+      </div>
+      <h2 id="title" aria-live="polite"></h2>
+      <div id="bias-controls" class="bias-controls" role="group" aria-label="熱運動の向き" hidden>
+        <button data-mode="isotropic" type="button" aria-pressed="true">等方的な熱運動</button>
+        <button data-mode="x" type="button" aria-pressed="false"><i>x</i> 方向に速い</button>
+        <button data-mode="y" type="button" aria-pressed="false"><i>y</i> 方向に速い</button>
+        <button data-mode="flow" type="button" aria-pressed="false">気体全体が流れる</button>
+      </div>
+      <div class="animation">
+        <canvas id="reaction-3d" aria-hidden="true" hidden></canvas>
+        <canvas id="view" aria-label="分子の運動と速度成分"></canvas>
+      </div>
+      <div id="explanation" class="explanation"></div>
+    </section>
+  </main>
+</body>
+</html>
