@@ -5,6 +5,8 @@ const gasPeriod = 2 / gasFocus.velocity[0];
 const gasFirstHit = (1 - gasFocus.position[0]) / gasFocus.velocity[0];
 const gasForceDuration = 9;
 const gasSumCapture = 5.35;
+const gasSumFadeTime = 1.30;
+const energyComparisonStart = 7;
 
 function axisState(start, velocity, elapsed) {
   const location = start + elapsed * velocity;
@@ -54,30 +56,39 @@ function gasFocusTrail(beginning, end, position, project) {
   return points;
 }
 
-function sampleParticles(mode, groups) {
+function sampleParticles(groups) {
   const particles = [];
   for (let group = 0; group < groups; group += 1) {
     const rates = [0.18 + (group % 7) * 0.047, 0.22 + ((group * 3) % 8) * 0.046, 0.16 + ((group * 5) % 9) * 0.042];
     for (let shift = 0; shift < 3; shift += 1) {
       const position = rates.map((_, axis) => 0.06 + 0.88 * ((((group * 3 + shift) * (31 + 16 * axis) + 13 * axis + 9) % 97) / 97));
-      const velocity = rates.map((_, axis) => rates[(shift + axis) % 3] * ((group + shift + axis) % 2 ? -1 : 1) * (mode === "xyz"[axis] ? 1.75 : 1));
+      const velocity = rates.map((_, axis) => rates[(shift + axis) % 3] * ((group + shift + axis) % 2 ? -1 : 1));
       particles.push({ position, velocity }, { position: position.map((value) => 1 - value), velocity: velocity.map((value) => -value) });
     }
   }
   return particles;
 }
 
-const gasSample = sampleParticles("isotropic", 9);
-const gasSumHits = [gasFocus, ...gasSample].flatMap((particle) =>
-  gasContacts(particle, 0, gasSumCapture, [0]).flatMap((time) => {
+const gasSample = sampleParticles(9);
+const gasParticles = [gasFocus, ...gasSample];
+const warmerGasParticles = gasParticles.map(({ position, velocity }) => ({
+  position, velocity: velocity.map((speed) => speed * Math.sqrt(2))
+}));
+const gasSumHits = gasParticles.flatMap((particle) =>
+  gasContacts(particle, 0, gasSumCapture + gasSumFadeTime, [0]).flatMap((time) => {
     const state = gasState(particle, time);
     if (state.axes[0].side !== 1) return [];
     state.position[0] = 1;
     return [{ time, position: state.position, speed: Math.abs(state.velocity[0]) }];
   })).sort((a, b) => a.time - b.time);
-const gasSumArrows = Array.from({ length: 9 }, (_, index) =>
-  gasSumHits[Math.round(index * (gasSumHits.length - 1) / 8)]);
-const directionSamples = Object.fromEntries(["isotropic", "x", "y"].map((mode) => [mode, sampleParticles(mode, 12)]));
+const gasSumEarlyHits = gasSumHits.filter(({ time }) => time <= gasSumCapture);
+const gasSumArrows = new Set(Array.from({ length: 9 }, (_, index) =>
+  gasSumEarlyHits[Math.round(index * (gasSumEarlyHits.length - 1) / 8)]));
+const supplementParticles = sampleParticles(12);
+const energyExamples = [0, 12, 36].map((index) => {
+  const { velocity } = gasParticles[index];
+  return { index, energy: velocity.reduce((sum, speed) => sum + speed ** 2, 0) / 2 };
+});
 
 function flowState(particle, time) {
   const velocity = particle.velocity.map((value, axis) => value + (axis === 0 ? 0.34 : 0));
@@ -312,10 +323,10 @@ class GasView {
     context.restore();
   }
 
-  contacts(particle, state, time, project, { onlyRight = false, front } = {}) {
+  contacts(particle, state, time, project, { onlyRight = false, omitDepth = false, front } = {}) {
     state.axes.forEach(({ contact, side }, axis) => {
       const age = time - contact;
-      if ((onlyRight && (axis !== 0 || side !== 1)) || age > 0.31) return;
+      if ((onlyRight && (axis !== 0 || side !== 1)) || (omitDepth && axis === 2) || age > 0.31) return;
       const position = gasState(particle, contact).position;
       position[axis] = side;
       this.wallRing(project, position, axis, age, { front: axis === 2 ? undefined : front });
@@ -535,7 +546,7 @@ class GasView {
     this.track(left, right, y, focusState.position[0], focusState.velocity[0], { fade: 1 - transition });
   }
 
-  impulse(time, world) {
+  impulse(time) {
     const width = this.width;
     const height = this.height;
     const wall = width * 0.72;
@@ -543,29 +554,18 @@ class GasView {
     const magnitude = width * 0.103;
     const particleY = height * 0.25;
     const shelf = height * 0.405;
-    const transition = ease(time / 1.05);
-    let initialPoint;
-    const context = this.context;
-    if (transition < 1) {
-      context.save();
-      context.globalAlpha = 1 - transition;
-      const { project, focusState } = this.box(world, { kind: "wall" });
-      initialPoint = project(focusState.position);
-      context.restore();
-    }
-    context.save();
-    context.globalAlpha = transition;
-    const now = time < 2.5 ? 1 - unit((time - 1.05) / 1.45) : Math.min(1, (time - 2.5) / 1.15);
+    const hit = 1.7;
+    const now = time < hit ? 1 - unit(time / hit) : unit((time - hit) / 1.15);
     const particleX = wall - magnitude * 1.66 * now;
     this.shape([[wall, height * 0.075], [wall + 14, height * 0.075], [wall + 14, height * 0.34], [wall, height * 0.34]], "#f1d6b9", gasColors.wall);
     this.variable("S", [wall + 32, height * 0.11], gasColors.orange, 21);
-    this.text(time < 2.5 ? "衝突前" : "衝突後", [width * 0.15, particleY], gasColors.neutral);
-    const direction = time < 2.5 ? 1 : -1;
+    this.text(time < hit ? "衝突前" : "衝突後", [width * 0.15, particleY], gasColors.neutral);
+    const direction = time < hit ? 1 : -1;
     const point = [particleX, particleY];
     const tip = [particleX + direction * magnitude, particleY];
     this.arrow(point, tip, gasColors.blue, 3.3);
     this.variable(direction > 0 ? "+mvₓ" : "−mvₓ", [tip[0], tip[1] - 18], gasColors.blue);
-    if (time >= 2.5 && time < 2.82) {
+    if (time >= hit && time < hit + 0.32) {
       this.line([[wall, particleY - 12], [wall, particleY + 12]], "#ffc526", 5);
     }
     this.dot(point, 7, gasColors.blue, "white");
@@ -591,8 +591,6 @@ class GasView {
       this.variable("−2mvₓ", [center, y - 15], gasColors.violet);
       this.text("先端間の差 ＝ 分子が受ける力積", [center, y + 25], gasColors.violet);
     }
-    context.restore();
-    if (initialPoint) this.dot(blendPoint(initialPoint, point, transition), 6.6, gasColors.blue, "white");
   }
 
   reaction(time) {
@@ -609,7 +607,7 @@ class GasView {
     const phase = time < hit ? "同じ衝突を拡大して見る" : time <= release ? "接触中に働く作用・反作用" : "衝突でそれぞれが受けた力積";
     this.text(phase, [width / 2, 17], gasColors.ink, { size: 17 });
     if (ends.length) {
-      for (const [index, label, color] of [[0, "壁が分子を押す力", gasColors.violet], [1, "分子が壁を押す力", gasColors.orange]]) {
+      for (const [index, label, color] of [[0, "壁が分子を押す力", gasColors.violet], [1, "分子が壁を押す力", gasColors.green]]) {
         const [x, y] = ends[index];
         const left = index === 0;
         const labelX = left ? Math.max(134, x - 8) : Math.min(width - 134, x + 8);
@@ -620,7 +618,7 @@ class GasView {
       const y = height * 0.87;
       const middle = width * 0.5;
       const span = Math.min(width * 0.22, height * 0.43);
-      for (const [sign, color, name] of [[-1, gasColors.violet, "分子の力積"], [1, gasColors.orange, "壁の力積"]]) {
+      for (const [sign, color, name] of [[-1, gasColors.violet, "分子の力積"], [1, gasColors.green, "壁の力積"]]) {
         const tip = middle + sign * span;
         this.arrow([middle, y], [tip, y], color, 4.5);
         this.variable(sign < 0 ? "−2mvₓ" : "+2mvₓ", [tip, y - 16], color);
@@ -646,10 +644,12 @@ class GasView {
     this.line(gasFocusTrail(firstHit, world, state.position, trailProject), "#4a8bc9", 2.5);
     const particle = trailProject(state.position);
     this.contacts(gasFocus, state, world, trailProject, {
+      omitDepth: true,
       front: { weight: 1, scale: Math.min(right - left, bottom - top) }
     });
     this.dot(particle, 6, gasColors.blue, "white");
     this.variable("S", [right + 15, top + 16], gasColors.orange, 22);
+    this.text("縦横の縮尺は異なります", [left, height * 0.056], gasColors.neutral, { size: 13, align: "left" });
     const trackY = height * 0.68;
     this.line([particle, [particle[0], trackY]], "#6e97bd", 1.4, [4, 5]);
     this.track(left, right, trackY, state.position[0], state.velocity[0], { wall: true });
@@ -679,14 +679,14 @@ class GasView {
     const impact = hitAge >= -1e-8 && hitAge <= 0.31;
     const period = (right - left) / span;
     const center = (index) => left + (index + firstPeak) * period;
-    const pulseWidth = period * 0.38;
+    const pulseWidth = period * 0.06;
     const peak = height * 0.59;
     const average = peak * pulseWidth / (2 * period);
     const intervalStart = center(1) - pulseWidth / 2;
     const intervalEnd = intervalStart + period;
     this.box(world, { kind: "mini", camera: 0, pulse: impact ? 1 - unit(hitAge / 0.31) : 0,
-      region: { x: width * 0.155, y: height * 0.48, scale: Math.min(width * 0.18, height * 0.55) } });
-    this.text("分子1個の運動（正面）", [width * 0.155, height * 0.13], gasColors.ink);
+      region: { x: width * 0.155, y: height * 0.48, scale: Math.min(width * 0.20, height * 0.55) } });
+    this.text("分子の運動（正面）", [width * 0.155, height * 0.13], gasColors.ink);
     if (impact) this.text("右の壁で衝突", [width * 0.155, height * 0.81], gasColors.orange);
     this.arrow([left, base], [right + 22, base], gasColors.neutral, 1.8);
     this.arrow([left, base], [left, height * 0.13], gasColors.neutral, 1.8);
@@ -703,7 +703,8 @@ class GasView {
       const opacity = ease((time - 2.6) / 0.7);
       this.shape([[intervalStart, base], [intervalStart, base - average], [intervalEnd, base - average], [intervalEnd, base]],
         "rgba(45, 158, 100, " + 0.23 * opacity + ")", "#26815d");
-      this.variable("f̄", [intervalEnd + 17, base - average], gasColors.green, 21);
+      this.line([[intervalEnd, base - average], [intervalEnd + 15, base - 23]], gasColors.green, 1.3);
+      this.variable("f̄", [intervalEnd + 25, base - 28], gasColors.green, 21);
     }
     this.bracket([intervalStart, base + 15], [intervalEnd, base + 15], -21, "Δt");
     const marker = left + phase * period;
@@ -718,23 +719,24 @@ class GasView {
   }
 
   sum(time, pressure = false) {
-    const fade = ease((time - gasSumCapture) / 1.30);
+    const fade = ease((time - gasSumCapture) / gasSumFadeTime);
     const merge = ease((time - 6.45) / 2.85);
     const { project } = this.box(time, { kind: pressure ? "pressure" : "sum", particleAlpha: 1 - fade,
       region: { x: this.width * 0.43, y: this.height * 0.49, scale: Math.min(this.height * 0.57, this.width * 0.44) } });
     const hub = [1, 0.49, 0.5];
     for (const hit of gasSumHits) {
       if (hit.time > time) break;
-      if (time - hit.time <= 0.31) this.wallRing(project, hit.position, 0, time - hit.time);
-    }
-    for (const hit of gasSumArrows) {
-      if (hit.time > time || merge >= 1) continue;
-      const start = blendPoint(hit.position, hub, merge);
-      const length = between(0.18 + hit.speed * 0.37, 0.13 + hit.speed ** 2 * 0.78, fade);
+      const age = time - hit.time;
+      const retained = gasSumArrows.has(hit);
+      if (age <= 0.31) this.wallRing(project, hit.position, 0, age);
+      const opacity = retained ? 1 - merge : (1 - ease(age / 0.48)) * (1 - fade);
+      if (opacity <= 0) continue;
+      const start = retained ? blendPoint(hit.position, hub, merge) : hit.position;
+      const length = between(0.085 + hit.speed * 0.28, 0.10 + hit.speed ** 2 * 0.65, retained ? fade : 0);
       const end = [start[0] + length, start[1], start[2]];
       this.context.save();
-      this.context.globalAlpha *= 1 - merge;
-      this.arrow(project(start), project(end), fade < 0.5 ? gasColors.orange : gasColors.violet, 2.85);
+      this.context.globalAlpha *= opacity;
+      this.arrow(project(start), project(end), retained && fade >= 0.5 ? gasColors.violet : gasColors.orange, 2.5);
       this.context.restore();
     }
     if (merge > 0) {
@@ -753,12 +755,68 @@ class GasView {
     this.text(caption, [this.width * 0.5, this.height - 17], gasColors.ink, { size: 16 });
   }
 
-  statistics(time, id, mode) {
+  energy(time) {
+    const { width, height } = this;
+    if (time >= energyComparisonStart) {
+      const elapsed = (time - energyComparisonStart) * 0.77;
+      const side = Math.min(width * 0.29, height * 0.47);
+      const conditions = [
+        { x: width * 0.27, label: "低温  300 K", color: gasColors.blue, ratio: 1, particles: gasParticles },
+        { x: width * 0.73, label: "高温  600 K", color: gasColors.orange, ratio: 2, particles: warmerGasParticles }
+      ];
+      for (const { x, label, color, ratio, particles } of conditions) {
+        const states = particles.map((particle) => gasState(particle, elapsed));
+        const region = { x, y: height * 0.46, scale: side };
+        const { project } = this.box(elapsed, { kind: "energy", states, region });
+        for (const index of [0, 13, 32]) {
+          const { position, velocity } = states[index];
+          const start = project(position);
+          const end = project(position.map((value, axis) => value + velocity[axis] * 0.52));
+          this.arrow(start, end, color, 2.2);
+          this.dot(start, 4.1, color, "white");
+        }
+        this.text(label, [x, height * 0.071], color, { size: 18 });
+        const barWidth = Math.min(width * 0.14, 95) * ratio;
+        const left = x - Math.min(width * 0.14, 95);
+        const top = height * 0.77;
+        this.shape([[left, top], [left + barWidth, top], [left + barWidth, top + 9], [left, top + 9]], color);
+        this.text(ratio === 1 ? "内部エネルギーの基準" : "内部エネルギーは2倍", [x, height * 0.87], color);
+      }
+      this.text("同じ種類・同じ数の分子。矢印の縮尺は共通", [width * 0.5, height * 0.96], gasColors.neutral);
+      return;
+    }
+
+    const elapsed = time * 0.77;
+    const region = { x: width * 0.31, y: height * 0.47, scale: Math.min(width * 0.33, height * 0.55) };
+    const states = gasParticles.map((particle) => gasState(particle, elapsed));
+    const { project } = this.box(elapsed, { kind: "energy", states, region });
+    this.text("立方体の中の分子", [region.x, height * 0.088], gasColors.ink);
+    const colors = [gasColors.blue, gasColors.green, gasColors.violet];
+    const labels = ["E₁", "E₂", "E₃"];
+    const right = width * 0.59;
+    this.text("分子ごとの運動エネルギー", [right, height * 0.19], gasColors.ink, { align: "left" });
+    energyExamples.forEach(({ index, energy }, example) => {
+      const color = colors[example];
+      const point = project(states[index].position);
+      this.dot(point, 6.4, color, "white");
+      this.variable(labels[example], [point[0] + 11, point[1] - 12], color, 17);
+      const y = height * (0.31 + 0.112 * example);
+      this.variable(labels[example], [right + 14, y], color);
+      const length = width * 0.27 * Math.min(energy / 0.31, 1);
+      const start = right + 35;
+      this.line([[start, y], [start + length, y]], color, 7);
+    });
+    this.text("ほかの分子の分も足す", [right, height * 0.66], gasColors.ink, { align: "left" });
+    this.arrow([right + 24, height * 0.72], [right + 24, height * 0.83], gasColors.neutral, 2);
+    this.variable("U", [right + 20, height * 0.9], gasColors.orange, 25);
+    this.text("内部エネルギー", [right + 40, height * 0.9], gasColors.orange, { align: "left" });
+  }
+
+  statistics(time, id) {
     const width = this.width;
     const height = this.height;
-    const flowing = mode === "flow";
-    const states = flowing ? directionSamples.isotropic.map((particle) => flowState(particle, time))
-      : directionSamples[mode].map((particle) => gasState(particle, time));
+    const flowing = id === "direction";
+    const states = supplementParticles.map((particle) => flowing ? flowState(particle, time) : gasState(particle, time));
     const values = gasStatistics(states);
     const scale = Math.min(height * 0.57, width * 0.29);
     const region = { x: width * 0.32, y: height * 0.49, scale };
@@ -766,15 +824,10 @@ class GasView {
     if (flowing) this.text("流れる気体の観察範囲", [region.x, height * 0.91], gasColors.neutral);
     const start = width * 0.58;
     const span = width * 0.33;
-    if (id === "direction") {
-      this.text("速度成分の二乗平均", [start, height * 0.21], gasColors.ink, { align: "left" });
-      values.square.forEach((value, axis) => {
-        const y = height * (0.36 + axis * 0.15);
-        this.variable("xyz"[axis], [start - 17, y], components[axis]);
-        this.shape([[start, y - 9], [start + span, y - 9], [start + span, y + 9], [start, y + 9]], "#e8eef3");
-        this.shape([[start, y - 9], [start + span * value / 0.58, y - 9], [start + span * value / 0.58, y + 9], [start, y + 9]], components[axis]);
-      });
-      this.text(flowing ? "平均速度は右向き" : "平均速度は 0", [start, height * 0.83], gasColors.neutral, { align: "left" });
+    if (flowing) {
+      this.text("分子の平均速度", [start, height * 0.37], gasColors.ink, { align: "left" });
+      this.arrow([start, height * 0.51], [start + span * values.mean[0] / 0.45, height * 0.51], gasColors.green, 6);
+      this.text("気体全体は右向きに流れる", [start, height * 0.66], gasColors.neutral, { align: "left" });
       return;
     }
     const center = start + span / 2;
@@ -799,7 +852,7 @@ class GasView {
     }
   }
 
-  render(id, time, world, mode) {
+  render(id, time, world) {
     const context = this.context;
     context.clearRect(0, 0, this.width, this.height);
     switch (id) {
@@ -814,15 +867,16 @@ class GasView {
         break;
       case "axis": this.axis(world, time); break;
       case "wall": this.highlightWall(time, world); break;
-      case "impulse": this.impulse(time, world); break;
+      case "impulse": this.impulse(time); break;
       case "reaction": this.reaction(time); break;
       case "return": this.returnTrip(time, world); break;
       case "force": this.force(time, world); break;
       case "sum": this.sum(time); break;
       case "pressure": this.sum(10, true); break;
+      case "energy": this.energy(time); break;
       case "mean":
       case "direction":
-        this.statistics(time, id, mode);
+        this.statistics(time, id);
         break;
     }
   }

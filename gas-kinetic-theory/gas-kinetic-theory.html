@@ -17,13 +17,6 @@
       <nav><a href="../index.html#unit-gas-kinetic-theory">一覧へ戻る</a><span>熱・気体</span></nav>
       <h1>気体分子運動論</h1>
       <p>立方体の容器を飛び回る分子の運動から、気体の圧力と内部エネルギーを求めます。</p>
-      <details id="supplements" class="supplements">
-        <summary>補足を見る</summary>
-        <div class="supplement-options">
-          <button class="supplement" type="button" data-scene="mean">なぜ速度成分を二乗してから平均するのか</button>
-          <button class="supplement" type="button" data-scene="direction">熱運動が等方的とはどういうことか</button>
-        </div>
-      </details>
     </header>
     <section class="lesson" aria-label="圧力の導出">
       <div class="controls">
@@ -40,17 +33,19 @@
         </div>
       </div>
       <h2 id="title" aria-live="polite"></h2>
-      <div id="bias-controls" class="bias-controls" role="group" aria-label="熱運動の向き" hidden>
-        <button data-mode="isotropic" type="button" aria-pressed="true">等方的な熱運動</button>
-        <button data-mode="x" type="button" aria-pressed="false"><i>x</i> 方向に速い</button>
-        <button data-mode="y" type="button" aria-pressed="false"><i>y</i> 方向に速い</button>
-        <button data-mode="flow" type="button" aria-pressed="false">気体全体が流れる</button>
+      <div id="energy-controls" class="chapter-options" role="group" aria-label="内部エネルギーのアニメーション" hidden>
+        <button type="button" data-energy="0" aria-pressed="true">運動エネルギーの合計</button>
+        <button type="button" data-energy="temperature" aria-pressed="false">低温・高温の比較</button>
       </div>
       <div class="animation">
         <canvas id="reaction-3d" aria-hidden="true" hidden></canvas>
         <canvas id="view" aria-label="分子の運動と速度成分"></canvas>
       </div>
       <div id="explanation" class="explanation"></div>
+      <div id="supplements" class="chapter-options" role="group" aria-label="補足" hidden>
+        <button type="button" class="supplement" data-scene="mean">補足1　二乗平均を使う理由</button>
+        <button type="button" class="supplement" data-scene="direction">補足2　熱運動と気体の流れ</button>
+      </div>
     </section>
   </main>
 </body>

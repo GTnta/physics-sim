@@ -205,7 +205,7 @@ class GasReaction3D {
       for (const sign of [-1, 1]) {
         const length = sign * (0.09 + 0.43 * pulse);
         this.drawMesh("arrow", contact, [length, 0.33, 0.33],
-          sign < 0 ? [0.47, 0.25, 0.60, 1] : [0.67, 0.31, 0.08, 1], 1);
+          sign < 0 ? [0.47, 0.25, 0.60, 1] : [0.09, 0.46, 0.33, 1], 1);
         ends.push(project([wall + length, contact[1], contact[2]]));
       }
     }

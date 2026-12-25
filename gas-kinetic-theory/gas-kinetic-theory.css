@@ -13,7 +13,7 @@ body { margin: 0; }
 main { width: min(1080px, calc(100% - 24px)); margin: 12px auto 22px; }
 header, .lesson { border: 1px solid #dbe4ed; border-radius: 16px; background: white; padding: 14px 20px; }
 header { margin-bottom: 10px; position: relative; }
-nav, .controls, .navigation, .playback, .bias-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+nav, .controls, .navigation, .playback, .chapter-options { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 nav { justify-content: space-between; font-size: .86rem; }
 nav a { color: #245584; }
 nav span { padding: 3px 10px; color: #25547a; background: #e8f1fb; border-radius: 20px; }
@@ -21,7 +21,6 @@ h1 { margin: 6px 0 3px; font-size: clamp(1.4rem, 4vw, 1.9rem); }
 h2 { margin: 10px 0 6px; font-size: clamp(1rem, 3.4vw, 1.25rem); }
 p { margin: 0; line-height: 1.55; }
 math, i { font-family: var(--math-font); }
-header p { padding-right: 8.5rem; }
 .controls { padding-bottom: 9px; border-bottom: 1px solid #e5ebf1; }
 .playback { margin-left: auto; }
 button, select { min-height: 42px; color: inherit; background: #f4f7fa; border: 1px solid #cdd9e3; border-radius: 8px; padding: 5px 10px; font: inherit; }
@@ -43,11 +42,8 @@ canvas[data-view="impulse"] { height: clamp(320px, 50vh, 425px); }
 .mean-rule { display: inline-block; width: 1.05em; border-top: 1.5px solid currentColor; }
 .mean-rule.wide { width: 1.53em; }
 .mean-rule.short { width: .72em; }
-.supplements { position: absolute; right: 20px; bottom: 12px; z-index: 2; }
-.supplements summary { cursor: pointer; padding: 8px 10px; border-radius: 8px; background: #f4f7fa; border: 1px solid #cdd9e3; font-size: .88rem; }
-.supplement-options { position: absolute; top: calc(100% + 5px); right: 0; width: min(310px, 80vw); display: grid; gap: 6px; border: 1px solid #cdd9e3; border-radius: 10px; background: white; padding: 8px; box-shadow: 0 6px 18px #15243b24; }
-.supplement-options button { text-align: left; }
-.bias-controls { margin: 4px 0 9px; }
+.chapter-options { margin: 4px 0 9px; }
+#supplements { margin-top: 14px; padding-top: 8px; border-top: 1px solid #e5ebf1; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (min-width: 651px) and (max-height: 820px) {
   canvas { height: clamp(250px, 39vh, 305px); }
@@ -59,8 +55,6 @@ canvas[data-view="impulse"] { height: clamp(320px, 50vh, 425px); }
   header, .lesson { padding: 9px; }
   select { max-width: min(58vw, 290px); }
   .playback { margin-left: 0; }
-  header p { padding-right: 0; }
-  .supplements { position: relative; right: auto; bottom: auto; justify-self: start; margin-top: 7px; width: fit-content; }
-  .supplement-options { left: 0; right: auto; }
+  canvas[data-view="energy"] { height: clamp(255px, 39vh, 320px); }
   .derivation { grid-template-columns: 1fr; }
 }

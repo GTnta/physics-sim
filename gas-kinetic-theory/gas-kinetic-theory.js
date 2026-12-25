@@ -9,7 +9,8 @@ const play = byId("play");
 const restart = byId("restart");
 const previous = byId("previous");
 const next = byId("next");
-const modeButtons = Array.from(document.querySelectorAll("[data-mode]"));
+const scenes = [...lessonScenes, ...lessonSupplements];
+const energyButtons = Array.from(document.querySelectorAll("[data-energy]"));
 
 let sceneIndex = 0;
 let current = lessonScenes[0];
@@ -21,26 +22,30 @@ let startWorld = 0;
 let axisEnd = 0;
 let wallWorld = gasFirstHit - 1.1;
 let resumeState = null;
-let mode = "isotropic";
 
 function worldTime() {
-  if (current.id === "wall" || current.id === "impulse") return wallWorld;
+  if (current.id === "wall") return wallWorld;
   if (current.id === "return" || current.id === "force") return wallWorld + 1.1;
   if (current.id === "axis") return between(startWorld, axisEnd, time / current.duration);
   return startWorld + 0.72 * time;
 }
 
 function drawScene() {
-  if (!canvas.hidden) view.render(current.id, time, worldTime(), mode);
+  if (!canvas.hidden) view.render(current.id, time, worldTime());
 }
 
 function syncControls(playing = Boolean(frame)) {
   const finished = time >= current.duration;
-  const canAdvance = !resumeState && sceneIndex < lessonScenes.length - 1;
+  const canAdvance = sceneIndex < scenes.length - 1;
   play.textContent = playing ? "一時停止" : finished && canAdvance ? "続けて再生" : "再生";
   play.disabled = finished && !canAdvance;
   slider.value = current.duration ? Math.round(time / current.duration * 1000) : 0;
   slider.setAttribute("aria-valuetext", Math.round(Number(slider.value) / 10) + "%");
+  if (current.id === "energy") {
+    for (const button of energyButtons) {
+      button.setAttribute("aria-pressed", String((button.dataset.energy === "temperature") === (time >= energyComparisonStart)));
+    }
+  }
 }
 
 function pause() {
@@ -73,8 +78,7 @@ function buildExplanation() {
   const intro = document.createElement("p");
   intro.innerHTML = current.intro;
   explanation.replaceChildren(intro);
-  const steps = current.id === "direction" && mode !== "isotropic" ? [directionEvidence[mode]] : current.steps;
-  for (const [text, equation] of steps) {
+  for (const [text, equation] of current.steps) {
     const block = document.createElement("div");
     block.className = equation ? "derivation" : "";
     block.innerHTML = '<p>' + text + '</p>' + (equation ? '<math display="block">' + equation + '</math>' : "");
@@ -87,13 +91,13 @@ function titleMarkup(title) {
 }
 
 function show(autoplay) {
-  byId("title").innerHTML = titleMarkup(current.title);
-  byId("navigation").hidden = Boolean(resumeState);
+  byId("title").innerHTML = titleMarkup((resumeState ? current.number + "　" : "") + current.title);
   byId("resume").hidden = !resumeState;
   byId("playback").hidden = !current.duration;
-  byId("bias-controls").hidden = current.id !== "direction";
+  byId("energy-controls").hidden = current.id !== "energy";
+  byId("supplements").hidden = current.id !== "energy";
   previous.disabled = sceneIndex === 0;
-  next.disabled = sceneIndex === lessonScenes.length - 1;
+  next.disabled = sceneIndex === scenes.length - 1;
   select.value = String(sceneIndex);
   canvas.dataset.view = current.id;
   canvas.hidden = !current.duration && current.id !== "pressure";
@@ -107,11 +111,19 @@ function show(autoplay) {
 }
 
 function choose(index, autoplay) {
-  if (!lessonScenes[index]) return;
+  if (!scenes[index]) return;
   const oldId = current.id;
   const oldWorld = worldTime();
   const adjacent = !resumeState && index === sceneIndex + 1;
   pause();
+  if (index >= lessonScenes.length) {
+    if (!resumeState) resumeState = { sceneIndex, time };
+    sceneIndex = index;
+    current = scenes[index];
+    time = 0;
+    show(autoplay);
+    return;
+  }
   resumeState = null;
   sceneIndex = index;
   current = lessonScenes[index];
@@ -125,7 +137,6 @@ function choose(index, autoplay) {
   if (current.id === "wall") {
     wallWorld = adjacent && oldId === "axis" ? axisEnd : gasFirstHit - 1.1;
   }
-  if (current.id === "impulse" && !(adjacent && oldId === "wall")) wallWorld = gasFirstHit - 1.1;
   if (["reaction", "return", "force"].includes(current.id) && !adjacent) wallWorld = gasFirstHit - 1.1;
   show(autoplay);
 }
@@ -137,7 +148,7 @@ function seek(value) {
   syncControls();
 }
 
-lessonScenes.forEach(({ title, number }, index) => select.add(new Option((number || index + 1) + "　" + title, String(index))));
+scenes.forEach(({ title, number }, index) => select.add(new Option((number || index + 1) + "　" + title, String(index))));
 select.addEventListener("change", () => choose(Number(select.value), true));
 previous.addEventListener("click", () => choose(sceneIndex - 1, false));
 next.addEventListener("click", () => choose(sceneIndex + 1, true));
@@ -147,37 +158,31 @@ play.addEventListener("click", () => {
   else start();
 });
 restart.addEventListener("click", () => {
-  seek(0);
+  seek(current.id === "energy" && time >= energyComparisonStart ? energyComparisonStart : 0);
   start();
 });
 slider.addEventListener("input", () => seek(current.duration * Number(slider.value) / 1000));
 
 for (const button of document.querySelectorAll(".supplement")) {
   button.addEventListener("click", () => {
-    if (!resumeState) resumeState = { current, time };
-    pause();
-    byId("supplements").open = false;
-    current = lessonSupplements[button.dataset.scene];
-    time = 0;
-    show(true);
-    byId("resume").focus({ preventScroll: true });
+    choose(scenes.findIndex((scene) => scene.id === button.dataset.scene), true);
+    select.focus({ preventScroll: true });
+    byId("navigation").scrollIntoView({ block: "start" });
   });
 }
 
 byId("resume").addEventListener("click", () => {
   pause();
-  ({ current, time } = resumeState);
+  ({ sceneIndex, time } = resumeState);
+  current = scenes[sceneIndex];
   resumeState = null;
   show(false);
   select.focus({ preventScroll: true });
 });
 
-for (const button of modeButtons) {
+for (const button of energyButtons) {
   button.addEventListener("click", () => {
-    mode = button.dataset.mode;
-    for (const option of modeButtons) option.setAttribute("aria-pressed", String(option === button));
-    buildExplanation();
-    seek(0);
+    seek(button.dataset.energy === "temperature" ? energyComparisonStart : 0);
     start();
   });
 }
