@@ -55,6 +55,6 @@ canvas[data-view="impulse"] { height: clamp(320px, 50vh, 425px); }
   header, .lesson { padding: 9px; }
   select { max-width: min(58vw, 290px); }
   .playback { margin-left: 0; }
-  canvas[data-view="energy"] { height: clamp(255px, 39vh, 320px); }
+  canvas[data-view="energy"], canvas[data-view="direction"] { height: clamp(255px, 39vh, 320px); }
   .derivation { grid-template-columns: 1fr; }
 }

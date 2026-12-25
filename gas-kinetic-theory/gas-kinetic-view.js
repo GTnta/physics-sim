@@ -72,7 +72,7 @@ function sampleParticles(groups) {
 const gasSample = sampleParticles(9);
 const gasParticles = [gasFocus, ...gasSample];
 const warmerGasParticles = gasParticles.map(({ position, velocity }) => ({
-  position, velocity: velocity.map((speed) => speed * Math.sqrt(2))
+  position, velocity: velocity.map((speed) => speed * energySpeedRatio)
 }));
 const gasSumHits = gasParticles.flatMap((particle) =>
   gasContacts(particle, 0, gasSumCapture + gasSumFadeTime, [0]).flatMap((time) => {
@@ -85,13 +85,17 @@ const gasSumEarlyHits = gasSumHits.filter(({ time }) => time <= gasSumCapture);
 const gasSumArrows = new Set(Array.from({ length: 9 }, (_, index) =>
   gasSumEarlyHits[Math.round(index * (gasSumEarlyHits.length - 1) / 8)]));
 const supplementParticles = sampleParticles(12);
-const energyExamples = [0, 12, 36].map((index) => {
-  const { velocity } = gasParticles[index];
-  return { index, energy: velocity.reduce((sum, speed) => sum + speed ** 2, 0) / 2 };
-});
+const molecularEnergies = gasParticles.map(({ velocity }) => velocity.reduce((sum, speed) => sum + speed ** 2, 0) / 2);
+const meanMolecularEnergy = molecularEnergies.reduce((sum, energy) => sum + energy, 0) / molecularEnergies.length;
+const largestMolecularEnergy = Math.max(...molecularEnergies);
+const energyExamples = [0, 12, 36];
 
-function flowState(particle, time) {
-  const velocity = particle.velocity.map((value, axis) => value + (axis === 0 ? 0.34 : 0));
+const gasDrift = 0.34;
+const moleculeReactionColor = "#242054";
+const wallReactionColor = "#158761";
+
+function flowState(particle, time, drift) {
+  const velocity = particle.velocity.map((value, axis) => value + (axis === 0 ? drift : 0));
   const position = particle.position.map((start, axis) => {
     const coordinate = start + time * velocity[axis];
     return coordinate - Math.floor(coordinate);
@@ -125,7 +129,7 @@ const unit = (value) => Math.min(1, Math.max(0, value));
 const ease = (value) => { const ratio = unit(value); return ratio * ratio * (3 - 2 * ratio); };
 const ringVertices = Array.from({ length: 24 }, (_, index) =>
   [Math.cos(index * Math.PI / 12), Math.sin(index * Math.PI / 12)]);
-const gasSubscripts = { "ₓ": "x", "ᵧ": "y", "𝓏": "z" };
+const gasSubscripts = { "ₓ": "x", "ᵧ": "y", "𝓏": "z", "ₖ": "k", "ᵦ": "B" };
 
 function impactPolygons(project, position, normal, radius, front) {
   const tangents = [0, 1, 2].filter((axis) => axis !== normal);
@@ -243,7 +247,7 @@ class GasView {
     }
   }
 
-  arrow(start, end, color, width = 2.8) {
+  arrow(start, end, color, width = 2.8, dash = []) {
     const delta = end.map((value, axis) => value - start[axis]);
     const length = Math.hypot(...delta);
     if (length < 3) return;
@@ -251,7 +255,7 @@ class GasView {
     const head = Math.min(13, length * 0.73, Math.max(width * 2.5, length * 0.22));
     const base = end.map((value, axis) => value - head * direction[axis]);
     const span = [-direction[1] * head * 0.52, direction[0] * head * 0.52];
-    this.line([start, blendPoint(base, end, 0.18)], color, width);
+    this.line([start, blendPoint(base, end, 0.18)], color, width, dash);
     this.shape([end, base.map((value, axis) => value + span[axis]), base.map((value, axis) => value - span[axis])], color);
   }
 
@@ -274,7 +278,7 @@ class GasView {
       this.text(value, point, color, { size, align, variable: true });
       return;
     }
-    const parts = value.split(/([ₓᵧ𝓏])/u).filter(Boolean).map((text) => {
+    const parts = value.split(/([ₓᵧ𝓏ₖᵦ])/u).filter(Boolean).map((text) => {
       const subscript = gasSubscripts[text];
       const partSize = subscript ? size * 0.73 : size;
       this.context.font = `italic ${partSize}px ${this.mathFont}`;
@@ -384,7 +388,6 @@ class GasView {
         this.context.restore();
       }
     }
-    this.dot(corners[3], 2.7, "#ffffff", gasColors.green);
     this.arrow(start, end, total.color, 3.3);
     for (const entry of visible) this.arrow(start, entry.tip, entry.color, 2.7);
     const positions = [];
@@ -607,7 +610,7 @@ class GasView {
     const phase = time < hit ? "同じ衝突を拡大して見る" : time <= release ? "接触中に働く作用・反作用" : "衝突でそれぞれが受けた力積";
     this.text(phase, [width / 2, 17], gasColors.ink, { size: 17 });
     if (ends.length) {
-      for (const [index, label, color] of [[0, "壁が分子を押す力", gasColors.violet], [1, "分子が壁を押す力", gasColors.green]]) {
+      for (const [index, label, color] of [[0, "壁が分子を押す力", moleculeReactionColor], [1, "分子が壁を押す力", wallReactionColor]]) {
         const [x, y] = ends[index];
         const left = index === 0;
         const labelX = left ? Math.max(134, x - 8) : Math.min(width - 134, x + 8);
@@ -618,9 +621,18 @@ class GasView {
       const y = height * 0.87;
       const middle = width * 0.5;
       const span = Math.min(width * 0.22, height * 0.43);
-      for (const [sign, color, name] of [[-1, gasColors.violet, "分子の力積"], [1, gasColors.green, "壁の力積"]]) {
-        const tip = middle + sign * span;
-        this.arrow([middle, y], [tip, y], color, 4.5);
+      for (const [sign, color, name] of [[-1, moleculeReactionColor, "分子の力積"], [1, wallReactionColor, "壁の力積"]]) {
+        const root = middle + sign * 11;
+        const tip = root + sign * span;
+        const fromWall = sign > 0;
+        this.arrow([root, y], [tip, y], color, 4.5, fromWall ? [7, 5] : []);
+        if (fromWall) {
+          const marker = [[root - 5, y - 5], [root + 5, y - 5], [root + 5, y + 5], [root - 5, y + 5]];
+          this.shape(marker, "white");
+          this.line([...marker, marker[0]], color, 2.2);
+        } else {
+          this.dot([root, y], 5, color, "white");
+        }
         this.variable(sign < 0 ? "−2mvₓ" : "+2mvₓ", [tip, y - 16], color);
         this.text(name, [tip, y + 20], color);
       }
@@ -759,28 +771,30 @@ class GasView {
     const { width, height } = this;
     if (time >= energyComparisonStart) {
       const elapsed = (time - energyComparisonStart) * 0.77;
-      const side = Math.min(width * 0.29, height * 0.47);
+      const side = Math.min(width * 0.29, height * 0.42);
       const conditions = [
-        { x: width * 0.27, label: "低温  300 K", color: gasColors.blue, ratio: 1, particles: gasParticles },
-        { x: width * 0.73, label: "高温  600 K", color: gasColors.orange, ratio: 2, particles: warmerGasParticles }
+        { x: width * 0.27, label: `低温  ${energyTemperatures.low} K`, color: gasColors.blue, ratio: 1, particles: gasParticles },
+        { x: width * 0.73, label: `高温  ${energyTemperatures.high} K`, color: gasColors.orange, ratio: energyTemperatureRatio, particles: warmerGasParticles }
       ];
       for (const { x, label, color, ratio, particles } of conditions) {
         const states = particles.map((particle) => gasState(particle, elapsed));
-        const region = { x, y: height * 0.46, scale: side };
+        const region = { x, y: height * 0.44, scale: side };
         const { project } = this.box(elapsed, { kind: "energy", states, region });
         for (const index of [0, 13, 32]) {
           const { position, velocity } = states[index];
           const start = project(position);
-          const end = project(position.map((value, axis) => value + velocity[axis] * 0.52));
+          const end = project(position.map((value, axis) => value + velocity[axis] * 0.44));
           this.arrow(start, end, color, 2.2);
           this.dot(start, 4.1, color, "white");
         }
         this.text(label, [x, height * 0.071], color, { size: 18 });
-        const barWidth = Math.min(width * 0.14, 95) * ratio;
-        const left = x - Math.min(width * 0.14, 95);
-        const top = height * 0.77;
+        const maxWidth = Math.min(width * 0.30, 192);
+        const barWidth = maxWidth * ratio / energyTemperatureRatio;
+        const left = x - maxWidth / 2;
+        const top = height * 0.74;
         this.shape([[left, top], [left + barWidth, top], [left + barWidth, top + 9], [left, top + 9]], color);
-        this.text(ratio === 1 ? "内部エネルギーの基準" : "内部エネルギーは2倍", [x, height * 0.87], color);
+        this.text(ratio === 1 ? "内部エネルギーの基準" : `絶対温度・内部エネルギーは${ratio}倍`, [x, height * 0.83], color);
+        if (ratio > 1) this.text(`平均の速さは${energySpeedRatio}倍`, [x, height * 0.90], color);
       }
       this.text("同じ種類・同じ数の分子。矢印の縮尺は共通", [width * 0.5, height * 0.96], gasColors.neutral);
       return;
@@ -793,43 +807,65 @@ class GasView {
     this.text("立方体の中の分子", [region.x, height * 0.088], gasColors.ink);
     const colors = [gasColors.blue, gasColors.green, gasColors.violet];
     const labels = ["E₁", "E₂", "E₃"];
-    const right = width * 0.59;
-    this.text("分子ごとの運動エネルギー", [right, height * 0.19], gasColors.ink, { align: "left" });
-    energyExamples.forEach(({ index, energy }, example) => {
+    const right = width * 0.56;
+    const barStart = right + 38;
+    const energyBarWidth = width * 0.27;
+    this.text("分子ごとの運動エネルギー", [right, height * 0.16], gasColors.ink, { align: "left" });
+    energyExamples.forEach((index, example) => {
       const color = colors[example];
       const point = project(states[index].position);
       this.dot(point, 6.4, color, "white");
       this.variable(labels[example], [point[0] + 11, point[1] - 12], color, 17);
-      const y = height * (0.31 + 0.112 * example);
+      const y = height * (0.27 + 0.10 * example);
       this.variable(labels[example], [right + 14, y], color);
-      const length = width * 0.27 * Math.min(energy / 0.31, 1);
-      const start = right + 35;
-      this.line([[start, y], [start + length, y]], color, 7);
+      const length = energyBarWidth * molecularEnergies[index] / largestMolecularEnergy;
+      this.line([[barStart, y], [barStart + length, y]], color, 7);
     });
-    this.text("ほかの分子の分も足す", [right, height * 0.66], gasColors.ink, { align: "left" });
-    this.arrow([right + 24, height * 0.72], [right + 24, height * 0.83], gasColors.neutral, 2);
-    this.variable("U", [right + 20, height * 0.9], gasColors.orange, 25);
-    this.text("内部エネルギー", [right + 40, height * 0.9], gasColors.orange, { align: "left" });
+    this.text("全分子の平均運動エネルギー", [right, height * 0.56], gasColors.ink, { align: "left" });
+    const averageY = height * 0.64;
+    this.variable("Ēₖ", [right + 14, averageY], gasColors.neutral);
+    this.line([[barStart, averageY], [barStart + energyBarWidth * meanMolecularEnergy / largestMolecularEnergy, averageY]],
+      gasColors.neutral, 7, [6, 8]);
+    this.variable("Ēₖ = ³⁄₂ kᵦT", [right, height * 0.73], gasColors.neutral, 19, "left");
+    this.text("内部エネルギーは分子数 × 平均", [right, height * 0.84], gasColors.orange, { align: "left" });
+    this.variable("U = N × Ēₖ = ³⁄₂ nRT", [right, height * 0.93], gasColors.orange, 20, "left");
   }
 
-  statistics(time, id) {
+  compareFlow(time) {
+    const { width, height } = this;
+    const scale = Math.min(height * 0.43, width * 0.28);
+    const mirroredPairs = [0, 1, 8, 9, 20, 21, 38, 39];
+    const comparisons = [
+      { x: width * 0.26, drift: 0, title: "等方的な熱運動" },
+      { x: width * 0.74, drift: gasDrift, title: "熱運動＋右向きの流れ" }
+    ];
+    for (const { x, drift, title } of comparisons) {
+      const states = supplementParticles.map((particle) => flowState(particle, time, drift));
+      const region = { x, y: height * 0.43, scale };
+      this.box(time, { camera: 1, kind: "direction", region, states, highlight: mirroredPairs, flowing: true });
+      this.text(title, [x, height * 0.10], gasColors.ink, { size: 18 });
+      const y = height * 0.82;
+      this.text("平均速度", [x, y - 22], gasColors.neutral);
+      if (drift) {
+        this.arrow([x - width * 0.09, y], [x + width * 0.11, y], wallReactionColor, 5);
+        this.text("右向き", [x, y + 25], wallReactionColor);
+      } else {
+        this.dot([x, y], 4.3, gasColors.neutral);
+        this.variable("0", [x, y + 25], gasColors.neutral, 19);
+      }
+    }
+  }
+
+  statistics(time) {
     const width = this.width;
     const height = this.height;
-    const flowing = id === "direction";
-    const states = supplementParticles.map((particle) => flowing ? flowState(particle, time) : gasState(particle, time));
+    const states = supplementParticles.map((particle) => gasState(particle, time));
     const values = gasStatistics(states);
     const scale = Math.min(height * 0.57, width * 0.29);
     const region = { x: width * 0.32, y: height * 0.49, scale };
-    this.box(time, { camera: 1, kind: id, region, states, highlight: [0, 3, 8, 13, 20, 27, 38, 47], flowing });
-    if (flowing) this.text("流れる気体の観察範囲", [region.x, height * 0.91], gasColors.neutral);
+    this.box(time, { camera: 1, kind: "mean", region, states, highlight: [0, 3, 8, 13, 20, 27, 38, 47] });
     const start = width * 0.58;
     const span = width * 0.33;
-    if (flowing) {
-      this.text("分子の平均速度", [start, height * 0.37], gasColors.ink, { align: "left" });
-      this.arrow([start, height * 0.51], [start + span * values.mean[0] / 0.45, height * 0.51], gasColors.green, 6);
-      this.text("気体全体は右向きに流れる", [start, height * 0.66], gasColors.neutral, { align: "left" });
-      return;
-    }
     const center = start + span / 2;
     const upper = height * 0.40;
     const lower = height * 0.74;
@@ -874,10 +910,8 @@ class GasView {
       case "sum": this.sum(time); break;
       case "pressure": this.sum(10, true); break;
       case "energy": this.energy(time); break;
-      case "mean":
-      case "direction":
-        this.statistics(time, id);
-        break;
+      case "mean": this.statistics(time); break;
+      case "direction": this.compareFlow(time); break;
     }
   }
 }

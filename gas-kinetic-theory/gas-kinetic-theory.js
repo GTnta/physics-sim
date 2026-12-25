@@ -39,6 +39,8 @@ function syncControls(playing = Boolean(frame)) {
   const canAdvance = sceneIndex < scenes.length - 1;
   play.textContent = playing ? "一時停止" : finished && canAdvance ? "続けて再生" : "再生";
   play.disabled = finished && !canAdvance;
+  restart.disabled = !current.duration;
+  slider.disabled = !current.duration;
   slider.value = current.duration ? Math.round(time / current.duration * 1000) : 0;
   slider.setAttribute("aria-valuetext", Math.round(Number(slider.value) / 10) + "%");
   if (current.id === "energy") {
@@ -93,7 +95,6 @@ function titleMarkup(title) {
 function show(autoplay) {
   byId("title").innerHTML = titleMarkup((resumeState ? current.number + "　" : "") + current.title);
   byId("resume").hidden = !resumeState;
-  byId("playback").hidden = !current.duration;
   byId("energy-controls").hidden = current.id !== "energy";
   byId("supplements").hidden = current.id !== "energy";
   previous.disabled = sceneIndex === 0;

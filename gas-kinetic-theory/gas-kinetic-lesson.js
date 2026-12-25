@@ -35,6 +35,11 @@ const averageF = mean(mi("f"));
 const meanX = mean(square(vx));
 const meanV = mean(square(mi("v")));
 const energy = frac(row(mi("m"), meanV), mn(2));
+const meanEnergy = mean(sub(mi("E"), mi("k")));
+const boltzmannEnergy = row(frac(mn(3), mn(2)), sub(mi("k"), mi("B")), mi("T"));
+const energyTemperatures = { low: 300, high: 1200 };
+const energyTemperatureRatio = energyTemperatures.high / energyTemperatures.low;
+const energySpeedRatio = Math.sqrt(energyTemperatureRatio);
 const vectorV = '<mover accent="true"><mi>v</mi><mo>→</mo></mover>';
 
 const lessonScenes = [
@@ -66,7 +71,7 @@ const lessonScenes = [
     "前の場面と同じ衝突を、立体で拡大してもう一度見ます。接触の瞬間で動きを止めると、壁が分子を左へ押す力と、分子が壁を右へ押す力を比べられます。この二つが作用・反作用です。",
   steps: [
     ["二つの力は、同じ瞬間に、別々の物体に働きます。大きさは等しく、向きは逆です。", null],
-    ["力を同じ衝突時間について積み重ねると、二つの力積も同じ大きさで逆向きになります。", row(wallImpulse, equal, minus, moleculeImpulse, equal, twiceMv)]
+    ["力を同じ衝突時間について積み重ねると、二つの力積も同じ大きさで逆向きになります。丸印と実線が分子、四角印と破線が壁の力積です。", row(wallImpulse, equal, minus, moleculeImpulse, equal, twiceMv)]
   ] },
   { id: "return", number: "7", title: "次に同じ壁へ戻るまで", duration: 8, intro:
     "力積は衝突1回分です。壁が平均してどれだけ押されるかを求めるには、その1回分を、同じ壁への衝突と衝突の間の時間で割ります。",
@@ -97,8 +102,9 @@ const lessonScenes = [
     "単原子分子理想気体では、分子1個ずつの運動エネルギーをすべて足したものが、気体全体の内部エネルギーです。圧力の式に現れた速さの二乗平均から、分子1個あたりの平均運動エネルギーを求めます。",
   steps: [
     ["圧力の式を体積倍し、理想気体の状態方程式と結びつけます。", row(mi("P"), mi("V"), equal, frac(row(mi("N"), mi("m"), meanV), mn(3)), equal, mi("n"), mi("R"), mi("T"))],
-    ["両辺を分子の個数で割り、係数を整理すると、分子1個あたりの平均運動エネルギーが求まります。", row(mean(sub(mi("E"), mi("k"))), equal, energy, equal, frac(mn(3), mn(2)), frac(row(mi("n"), mi("R"), mi("T")), mi("N")))],
-    ["これを分子の個数倍すると気体全体の内部エネルギーです。同じ量の気体で絶対温度を2倍にすると、分子1個あたりの平均運動エネルギーも内部エネルギーも2倍になります。", row(mi("U"), equal, mi("N"), mean(sub(mi("E"), mi("k"))), equal, frac(mn(3), mn(2)), mi("n"), mi("R"), mi("T"))]
+    ["分子1個あたりの平均運動エネルギーです。ここで " + inline(sub(mi("k"), mi("B"))) + " はボルツマン定数です。", row(meanEnergy, equal, energy, equal, frac(mn(3), mn(2)), frac(row(mi("n"), mi("R"), mi("T")), mi("N")), equal, boltzmannEnergy)],
+    ["内部エネルギーは、分子の個数 × 分子1個あたりの平均運動エネルギーです。", row(mi("U"), equal, mi("N"), op("×"), meanEnergy, equal, frac(mn(3), mn(2)), mi("n"), mi("R"), mi("T"))],
+    [`同じ量の気体を ${energyTemperatures.low} K と ${energyTemperatures.high} K で比べると、絶対温度・平均運動エネルギー・内部エネルギーは ${energyTemperatureRatio} 倍です。図では各分子の速さを ${energySpeedRatio} 倍にしているので、平均の速さも ${energySpeedRatio} 倍です。`, null]
   ] }
 ];
 
@@ -110,7 +116,7 @@ const lessonSupplements = [
     ["個々の成分を二乗してから足すと、左右とも正に寄与します。右の壁を押す平均の力を求めるときに使うのはこちらです。", row(meanX, op(">"), mn(0))]
   ] },
   { id: "direction", number: "補足2", title: "熱運動と気体全体の流れ", duration: 9, intro:
-    "風があると、分子はばらばらに熱運動しながら、気体全体として右向きに流れます。箱のような破線は、流れの一部を切り取った観察範囲です。",
+    "左は等方的な熱運動、右は同じ熱運動に右向きの流れが重なった場合です。二つの観察範囲を、同じ時刻・同じ縮尺で比べます。",
   steps: [
     ["等方的な熱運動では、どの方向にも偏りがないので、3成分の二乗平均は同じです。", row(meanX, equal, mean(square(vy)), equal, mean(square(vz)), equal, frac(meanV, mn(3)))],
     ["この例では右向きの流れがあるため、横の速度成分の平均は正です。気体と一緒に移動する視点では、全体の流れを差し引いた熱運動が残ります。", row(mean(vx), op(">"), mn(0))]
