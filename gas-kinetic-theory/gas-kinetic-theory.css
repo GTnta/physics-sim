@@ -34,10 +34,12 @@ canvas { width: 100%; height: clamp(270px, 46vh, 405px); display: block; border:
 #reaction-3d { position: absolute; inset: 0; height: 100%; border-color: transparent; }
 #view { position: relative; }
 canvas[data-view="impulse"] { height: clamp(320px, 50vh, 425px); }
-#view[data-view="pressure"] { height: clamp(155px, 25vh, 192px); }
+#view[data-view="pressure"] { height: clamp(190px, 28vh, 224px); }
 .explanation { display: grid; gap: 7px; padding: 10px 0 2px; }
 .derivation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 6px 14px; border-left: 3px solid #b7d3c7; padding: 5px 9px; background: #f5faf7; }
+.derivation-note { background: #fff8e8; border-left-color: #ddbf7b; }
 .derivation math { font-size: clamp(1.05rem, 3vw, 1.38rem); justify-self: start; }
+.derivation math:only-child { grid-column: 1 / -1; }
 .derivation p { font-size: .94rem; }
 .mean-rule { display: inline-block; width: 1.05em; border-top: 1.5px solid currentColor; }
 .mean-rule.wide { width: 1.53em; }

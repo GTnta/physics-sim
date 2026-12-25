@@ -45,21 +45,6 @@ function reactionCircle(count) {
     [Math.cos(index * 2 * Math.PI / count), Math.sin(index * 2 * Math.PI / count)]);
 }
 
-function reactionSolidArrow() {
-  const circle = reactionCircle(10);
-  const point = (x, radial, index) => [x, ...circle[index].map((value) => radial * value)];
-  return circle.flatMap((_, index) => {
-    const next = (index + 1) % circle.length;
-    const a = point(0, 0.033, index);
-    const b = point(0, 0.033, next);
-    const c = point(0.76, 0.033, index);
-    const d = point(0.76, 0.033, next);
-    const e = point(0.76, 0.072, index);
-    const f = point(0.76, 0.072, next);
-    return [[a, c, b], [b, c, d], [e, [1, 0, 0], f], [[0.76, 0, 0], e, f]];
-  });
-}
-
 function reactionAnnulus() {
   const circle = reactionCircle(24);
   const point = (radial, index) => [0, ...circle[index].map((value) => radial * value)];
@@ -122,7 +107,6 @@ class GasReaction3D {
     this.meshes = {
       wall: reactionMesh(gl, reactionSolidWall(), [0.5, 0.5, 0.5]),
       molecule: reactionMesh(gl, reactionPolyhedron(), [0, 0, 0]),
-      arrow: reactionMesh(gl, reactionSolidArrow()),
       ring: reactionMesh(gl, reactionAnnulus())
     };
     return true;
@@ -201,14 +185,11 @@ class GasReaction3D {
       const ringRadius = 0.073 + 0.11 * pulse;
       this.drawMesh("ring", [wall - 0.004, contact[1], contact[2]], [1, ringRadius, ringRadius],
         [1.0, 0.76, 0.13, 1], 1);
-      gl.disable(gl.DEPTH_TEST);
       for (const sign of [-1, 1]) {
         const length = sign * (0.09 + 0.43 * pulse);
-        this.drawMesh("arrow", contact, [length, 0.33, 0.33],
-          sign < 0 ? [0.14, 0.12, 0.33, 1] : [0.08, 0.53, 0.38, 1], 1);
         ends.push(project([wall + length, contact[1], contact[2]]));
       }
     }
-    return { project, wall, hit, release, ends };
+    return { project, wall, hit, release, contactPoint: project(contact), ends };
   }
 }

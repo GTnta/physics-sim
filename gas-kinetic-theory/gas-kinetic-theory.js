@@ -25,7 +25,6 @@ let resumeState = null;
 
 function worldTime() {
   if (current.id === "wall") return wallWorld;
-  if (current.id === "return" || current.id === "force") return wallWorld + 1.1;
   if (current.id === "axis") return between(startWorld, axisEnd, time / current.duration);
   return startWorld + 0.72 * time;
 }
@@ -77,13 +76,17 @@ function start() {
 
 function buildExplanation() {
   const explanation = byId("explanation");
-  const intro = document.createElement("p");
-  intro.innerHTML = current.intro;
-  explanation.replaceChildren(intro);
-  for (const [text, equation] of current.steps) {
+  explanation.replaceChildren();
+  if (current.intro) {
+    const intro = document.createElement("p");
+    intro.innerHTML = current.intro;
+    explanation.append(intro);
+  }
+  for (const [text, equation, appearance] of current.steps) {
     const block = document.createElement("div");
     block.className = equation ? "derivation" : "";
-    block.innerHTML = '<p>' + text + '</p>' + (equation ? '<math display="block">' + equation + '</math>' : "");
+    if (appearance === "note") block.classList.add("derivation-note");
+    block.innerHTML = (text ? '<p>' + text + '</p>' : "") + (equation ? '<math display="block">' + equation + '</math>' : "");
     explanation.append(block);
   }
 }
@@ -138,7 +141,6 @@ function choose(index, autoplay) {
   if (current.id === "wall") {
     wallWorld = adjacent && oldId === "axis" ? axisEnd : gasFirstHit - 1.1;
   }
-  if (["reaction", "return", "force"].includes(current.id) && !adjacent) wallWorld = gasFirstHit - 1.1;
   show(autoplay);
 }
 
