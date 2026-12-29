@@ -667,11 +667,11 @@
     {
       "id": "category-thermal",
       "title": "熱・気体",
-      "description": "気体分子の運動から、気体の圧力と内部エネルギーを考えます。",
+      "description": "分子の運動から圧力と内部エネルギーを考え、気体の状態変化をグラフで確かめます。",
       "units": [
         {
           "id": "unit-gas-kinetic-theory",
-          "title": "気体分子運動論",
+          "title": "気体",
           "description": "",
           "cards": [
             {
@@ -687,6 +687,20 @@
               "title": "気体分子運動論",
               "description": "立方体の容器の中の分子を追い、衝突による力積・圧力・内部エネルギーを図と式で段階的に導きます。",
               "meta": ["熱・気体", "力積", "圧力", "内部エネルギー"],
+              "cta": "開く",
+              "soon": false
+            },
+            {
+              "href": "./gas-processes/gas-processes.html",
+              "ariaLabel": "気体の状態変化を開く",
+              "icon": {
+                "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10 10v43h46\" stroke=\"#254968\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M19 17c5 15 16 24 31 27\" stroke=\"#278477\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"19\" cy=\"17\" r=\"4\" fill=\"#278477\"/><circle cx=\"50\" cy=\"44\" r=\"4\" fill=\"#278477\"/></svg>"
+              },
+              "status": { "text": "試作", "soon": false },
+              "field": "熱・気体",
+              "title": "気体の状態変化",
+              "description": "定積・定圧・等温・断熱変化を再生し、p–V グラフとピストン、温度、熱の出入りを見比べます。",
+              "meta": ["熱・気体", "p–V グラフ", "ピストン"],
               "cta": "開く",
               "soon": false
             }

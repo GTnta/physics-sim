@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light;
+  --text-font: system-ui, "Hiragino Sans", "Yu Gothic", sans-serif;
+  --math-font: "Cambria Math", "STIX Two Math", "Times New Roman", math;
+  font-family: var(--text-font);
+  color: #15243b;
+  background: #eef3f8;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+main { width: min(1080px, calc(100% - 24px)); margin: 12px auto 22px; }
+header, .lesson { border: 1px solid #dbe4ed; border-radius: 16px; background: white; padding: 14px 20px; }
+header { margin-bottom: 10px; position: relative; }
+nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: .86rem; }
+nav a { color: #245584; }
+nav span { padding: 3px 10px; color: #25547a; background: #e8f1fb; border-radius: 20px; }
+h1 { margin: 6px 0 3px; font-size: clamp(1.4rem, 4vw, 1.9rem); }
+p { margin: 0; line-height: 1.55; }
+math, i { font-family: var(--math-font); }
+button, select { min-height: 42px; color: inherit; background: #f4f7fa; border: 1px solid #cdd9e3; border-radius: 8px; padding: 5px 10px; font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button[aria-pressed="true"] { background: #fff3d7; border-color: #c58b24; }
+
+@media (max-width: 650px) {
+  main { width: calc(100% - 12px); margin-top: 6px; }
+  header, .lesson { padding: 9px; }
+}

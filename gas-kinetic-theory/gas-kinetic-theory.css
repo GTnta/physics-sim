@@ -1,32 +1,7 @@
-:root {
-  color-scheme: light;
-  --text-font: system-ui, "Hiragino Sans", "Yu Gothic", sans-serif;
-  --math-font: "Cambria Math", "STIX Two Math", "Times New Roman", math;
-  font-family: var(--text-font);
-  color: #15243b;
-  background: #eef3f8;
-}
-
-* { box-sizing: border-box; }
-body { margin: 0; }
-[hidden] { display: none !important; }
-main { width: min(1080px, calc(100% - 24px)); margin: 12px auto 22px; }
-header, .lesson { border: 1px solid #dbe4ed; border-radius: 16px; background: white; padding: 14px 20px; }
-header { margin-bottom: 10px; position: relative; }
-nav, .controls, .navigation, .playback, .chapter-options { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-nav { justify-content: space-between; font-size: .86rem; }
-nav a { color: #245584; }
-nav span { padding: 3px 10px; color: #25547a; background: #e8f1fb; border-radius: 20px; }
-h1 { margin: 6px 0 3px; font-size: clamp(1.4rem, 4vw, 1.9rem); }
+.controls, .navigation, .playback, .chapter-options { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 h2 { margin: 10px 0 6px; font-size: clamp(1rem, 3.4vw, 1.25rem); }
-p { margin: 0; line-height: 1.55; }
-math, i { font-family: var(--math-font); }
 .controls { padding-bottom: 9px; border-bottom: 1px solid #e5ebf1; }
 .playback { margin-left: auto; }
-button, select { min-height: 42px; color: inherit; background: #f4f7fa; border: 1px solid #cdd9e3; border-radius: 8px; padding: 5px 10px; font: inherit; }
-button { cursor: pointer; }
-button:disabled { opacity: .45; cursor: default; }
-button[aria-pressed="true"] { background: #fff3d7; border-color: #c58b24; }
 #play { background: #13714c; border-color: #13714c; color: white; min-width: 8em; }
 #time { width: 122px; accent-color: #13714c; }
 canvas { width: 100%; height: clamp(270px, 46vh, 405px); display: block; border: 1px solid #d9e4ee; border-radius: 10px; touch-action: pan-y pinch-zoom; }
@@ -53,8 +28,6 @@ canvas[data-view="impulse"] { height: clamp(320px, 50vh, 425px); }
   .derivation { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); }
 }
 @media (max-width: 650px) {
-  main { width: calc(100% - 12px); margin-top: 6px; }
-  header, .lesson { padding: 9px; }
   select { max-width: min(58vw, 290px); }
   .playback { margin-left: 0; }
   canvas[data-view="energy"], canvas[data-view="direction"] { height: clamp(255px, 39vh, 320px); }

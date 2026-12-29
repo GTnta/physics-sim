@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/thermal-lesson.css">
+  <link rel="stylesheet" href="gas-processes.css">
+  <script defer src="gas-processes.js"></script>
+  <title>気体の状態変化｜p–Vグラフとピストン</title>
+</head>
+<body>
+  <main>
+    <header>
+      <nav aria-label="教材一覧"><a href="../index.html#unit-gas-kinetic-theory">一覧へ戻る</a><span>熱・気体</span></nav>
+      <h1>気体の状態変化</h1>
+      <p>代表的な状態変化を<i>p</i>-<i>V</i>グラフとピストンの動きで確認</p>
+    </header>
+    <section class="lesson" aria-label="気体の状態変化の教材">
+      <div class="process-picker" role="group" aria-label="状態変化の種類">
+        <button type="button" data-process="volume" aria-pressed="true">定積変化</button>
+        <button type="button" data-process="pressure" aria-pressed="false">定圧変化</button>
+        <button type="button" data-process="temperature" aria-pressed="false">等温変化</button>
+        <button type="button" data-process="adiabatic" aria-pressed="false">断熱変化</button>
+      </div>
+      <div class="animation" role="group" aria-label="グラフとピストンのアニメーション">
+        <div class="animation-heading">
+          <div class="graph-heading"><h2><i>p</i>–<i>V</i> グラフ</h2><span id="state-label">状態 A</span></div>
+          <div class="piston-heading"><h2>ピストンとシリンダー</h2><span id="heat-label" data-heat="idle">熱のやりとりを表示</span></div>
+        </div>
+        <div class="drawings">
+          <canvas id="graph" width="450" height="300" role="img" aria-label="圧力と体積の関係。点線は等温線。AとBを結ぶ曲線上を現在の状態を示す点が動く"></canvas>
+          <canvas id="piston" width="450" height="300" role="img" aria-label="温度によって色が変化する気体と、体積に応じて上下するピストン。ピストンを起点とする矢印はピストンが受ける力" aria-describedby="force-note"></canvas>
+        </div>
+        <div class="readouts">
+          <dl class="state-values">
+            <div><dt>圧力 <i>p</i></dt><dd><span id="pressure">200</span> <small>kPa</small></dd></div>
+            <div><dt>体積 <i>V</i></dt><dd><span id="volume">1.20</span> <small>L</small></dd></div>
+          </dl>
+          <div class="temperature">
+            <div class="temperature-value"><span>温度 <i>T</i></span><strong><span id="temperature">300</span> <small>K</small></strong></div>
+            <div class="temperature-key" aria-label="温度の色見本。低温は青、高温は赤">
+              <div class="temperature-scale"><span id="temperature-marker"></span></div>
+              <div class="scale-labels"><span>低温</span><span>高温</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="playback" role="group" aria-label="変化の再生方向">
+          <button id="forward" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> A → B <span class="play-action">再生</span></button>
+          <button id="backward" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> B → A <span class="play-action">再生</span></button>
+        </div>
+      </div>
+      <p class="energy-explanation" aria-live="polite" aria-atomic="true"><strong id="energy-direction">A → B</strong> <span id="energy-text"></span></p>
+      <p class="explanation" id="explanation">ピストンを固定します。熱を加えると体積はそのままで、温度と圧力が上がります。冷やすと温度と圧力が下がります。</p>
+      <p class="force-note" id="force-note">ピストンには内部の気体から上向きの力が働きます。大気圧による力、ピストンの重さ、外から加える荷重は、下向きの力としてまとめています。変化は十分ゆっくり進み、定積では固定具の力も含めて、上下の力がつり合います。</p>
+    </section>
+  </main>
+</body>
+</html>
